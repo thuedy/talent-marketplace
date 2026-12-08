@@ -1,0 +1,86 @@
+import { useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { FilterPanel } from '../components/FilterPanel';
+import { PersonCard } from '../components/PersonCard';
+import { EmptyState } from '../components/ui';
+import { formatShort, TODAY, toISO } from '../lib/dates';
+import { DEFAULT_FILTERS, applyFilters, readFilters, writeFilters, type Filters } from '../lib/filters';
+import { useProfiles } from '../store/ProfileStore';
+
+export function PeopleListPage() {
+  const { consultants } = useProfiles();
+  const [params, setParams] = useSearchParams();
+  const filters = readFilters(params);
+
+  const setFilters = (next: Filters) => setParams(writeFilters(next), { replace: true });
+
+  const skillOptions = useMemo(
+    () => Array.from(new Set(consultants.flatMap((c) => c.skills.map((s) => s.name)))).sort((a, b) => a.localeCompare(b)),
+    [consultants],
+  );
+  const results = useMemo(() => applyFilters(consultants, filters), [consultants, filters]);
+
+  const fromLabel = filters.from === toISO(TODAY) ? 'today' : formatShort(filters.from);
+
+  return (
+    <div className="page people-page">
+      <div className="page-head">
+        <div>
+          <h1>People</h1>
+          <p className="muted">Find consultants by skill and availability.</p>
+        </div>
+      </div>
+
+      <div className="people-layout">
+        <FilterPanel filters={filters} skillOptions={skillOptions} onChange={setFilters} />
+
+        <section className="results" aria-label="Results">
+          <div className="search-row">
+            <input
+              type="search"
+              className="search"
+              placeholder="Search by name, role, skill or location, e.g. senior designer"
+              value={filters.q}
+              onChange={(e) => setFilters({ ...filters, q: e.target.value })}
+              aria-label="Search people"
+            />
+          </div>
+
+          <div className="results-bar">
+            <p>
+              <strong>{results.length}</strong> {results.length === 1 ? 'person' : 'people'}
+              {filters.minFree > 0 && (
+                <span className="muted">
+                  {' '}
+                  · at least {filters.minFree}% free from {fromLabel}
+                </span>
+              )}
+            </p>
+            <label className="sort">
+              Sort by
+              <select value={filters.sort} onChange={(e) => setFilters({ ...filters, sort: e.target.value as Filters['sort'] })}>
+                <option value="available">Most available first</option>
+                <option value="name">Name (A–Z)</option>
+              </select>
+            </label>
+          </div>
+
+          {results.length > 0 ? (
+            <div className="card-grid">
+              {results.map((c) => (
+                <PersonCard key={c.id} consultant={c} highlightSkills={filters.skills} />
+              ))}
+            </div>
+          ) : (
+            <EmptyState title="No one matches these filters.">
+              <p className="muted">Try a lower availability, a later start date or fewer skills.</p>
+              <button className="btn" onClick={() => setFilters({ ...DEFAULT_FILTERS })}>
+                Clear search and filters
+              </button>
+            </EmptyState>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}

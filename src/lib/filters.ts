@@ -1,0 +1,105 @@
+import type { Consultant, Practice, Seniority } from '../data/types';
+import { PRACTICES, SENIORITIES } from '../data/types';
+import { compareAvailability, matchesAvailability } from './availability';
+import { TODAY, dayOffset, toISO } from './dates';
+
+export type SortOrder = 'available' | 'name';
+
+export interface Filters {
+  q: string;
+  practice: Practice | '';
+  seniority: Seniority[];
+  skills: string[];
+  minLevel: number; // 0 = any
+  minFree: number; // 0 = any
+  from: string; // ISO date
+  sort: SortOrder;
+}
+
+const TODAY_ISO = toISO(TODAY);
+
+export const DEFAULT_FILTERS: Filters = {
+  q: '',
+  practice: '',
+  seniority: [],
+  skills: [],
+  minLevel: 0,
+  minFree: 0,
+  from: TODAY_ISO,
+  sort: 'available',
+};
+
+function list(v: string | null): string[] {
+  return v ? v.split(',').filter(Boolean) : [];
+}
+
+export function readFilters(p: URLSearchParams): Filters {
+  const practice = p.get('practice') as Practice | null;
+  const from = p.get('from');
+  return {
+    q: p.get('q') ?? '',
+    practice: practice && PRACTICES.includes(practice) ? practice : '',
+    seniority: list(p.get('seniority')).filter((x): x is Seniority => SENIORITIES.includes(x as Seniority)),
+    skills: list(p.get('skills')),
+    minLevel: Number(p.get('level')) || 0,
+    minFree: Number(p.get('free')) || 0,
+    from: from && /^\d{4}-\d{2}-\d{2}$/.test(from) && from >= TODAY_ISO ? from : TODAY_ISO,
+    sort: p.get('sort') === 'name' ? 'name' : 'available',
+  };
+}
+
+export function writeFilters(f: Filters): URLSearchParams {
+  const p = new URLSearchParams();
+  if (f.q) p.set('q', f.q);
+  if (f.practice) p.set('practice', f.practice);
+  if (f.seniority.length) p.set('seniority', f.seniority.join(','));
+  if (f.skills.length) p.set('skills', f.skills.join(','));
+  if (f.minLevel) p.set('level', String(f.minLevel));
+  if (f.minFree) p.set('free', String(f.minFree));
+  if (f.from !== TODAY_ISO) p.set('from', f.from);
+  if (f.sort !== 'available') p.set('sort', f.sort);
+  return p;
+}
+
+export function activeFilterCount(f: Filters): number {
+  return (
+    (f.practice ? 1 : 0) +
+    f.seniority.length +
+    f.skills.length +
+    (f.minLevel ? 1 : 0) +
+    (f.minFree ? 1 : 0) +
+    (f.from !== TODAY_ISO ? 1 : 0)
+  );
+}
+
+function matchesSearch(c: Consultant, q: string): boolean {
+  const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!tokens.length) return true;
+  const haystack = [c.name, c.role, c.seniority, c.practice, c.location, ...c.languages, ...c.skills.map((s) => s.name)]
+    .join(' ')
+    .toLowerCase();
+  return tokens.every((t) => haystack.includes(t));
+}
+
+export function applyFilters(consultants: Consultant[], f: Filters): Consultant[] {
+  const fromDay = dayOffset(f.from);
+  const result = consultants.filter((c) => {
+    if (!matchesSearch(c, f.q)) return false;
+    if (f.practice && c.practice !== f.practice) return false;
+    if (f.seniority.length && !f.seniority.includes(c.seniority)) return false;
+    for (const name of f.skills) {
+      const skill = c.skills.find((s) => s.name === name);
+      if (!skill || skill.level < Math.max(1, f.minLevel)) return false;
+    }
+    if (!matchesAvailability(c.id, f.minFree, fromDay)) return false;
+    return true;
+  });
+
+  return result.sort((x, y) => {
+    if (f.sort === 'available') {
+      const diff = compareAvailability(x.id, y.id, fromDay);
+      if (diff !== 0) return diff;
+    }
+    return x.name.localeCompare(y.name);
+  });
+}

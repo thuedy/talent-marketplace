@@ -1,0 +1,80 @@
+export type Practice = 'Design' | 'Development' | 'Data';
+export type Seniority = 'Junior' | 'Mid' | 'Senior';
+export type SkillLevel = 1 | 2 | 3 | 4;
+
+export const PRACTICES: Practice[] = ['Design', 'Development', 'Data'];
+export const SENIORITIES: Seniority[] = ['Junior', 'Mid', 'Senior'];
+
+export const LEVEL_LABELS: Record<SkillLevel, string> = {
+  1: 'Basic',
+  2: 'Working',
+  3: 'Strong',
+  4: 'Expert',
+};
+
+export const LEVEL_DESCRIPTIONS: Record<SkillLevel, string> = {
+  1: 'Has used it, still needs guidance',
+  2: 'Can work on it independently',
+  3: 'Can lead the work and coach others',
+  4: 'Go-to person in the company',
+};
+
+export interface Skill {
+  name: string;
+  level: SkillLevel;
+}
+
+export interface DevelopmentGoals {
+  skillsToGrow: string[];
+  preferredNextProject: string;
+  note?: string;
+}
+
+export interface PastProject {
+  name: string;
+  client: string;
+  role: string;
+  start: string; // ISO date
+  end: string; // ISO date
+  summary: string;
+}
+
+export interface Consultant {
+  id: string;
+  name: string;
+  role: string;
+  seniority: Seniority;
+  practice: Practice;
+  location: string;
+  languages: string[];
+  skills: Skill[];
+  goals: DevelopmentGoals;
+  pastProjects: PastProject[];
+  updatedAt?: string; // set when edited in this session
+}
+
+export interface Project {
+  id: string;
+  name: string;
+  client: string;
+}
+
+export interface Assignment {
+  id: string;
+  consultantId: string;
+  projectId: string;
+  allocation: number; // percent of full time
+  start: string; // ISO date, inclusive
+  end: string; // ISO date, inclusive
+  status: 'confirmed' | 'tentative';
+}
+
+export type AbsenceType = 'Holiday' | 'Parental leave' | 'Training';
+
+export interface Absence {
+  id: string;
+  consultantId: string;
+  type: AbsenceType;
+  start: string;
+  end: string;
+}
