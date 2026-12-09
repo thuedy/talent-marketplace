@@ -4,7 +4,7 @@ import { AvailabilityTimeline } from '../components/AvailabilityTimeline';
 import { AvailabilityChip, Avatar, Card, EmptyState, LevelMeter, SkillTag } from '../components/ui';
 import { ME_ID } from '../data/mock';
 import { LEVEL_LABELS } from '../data/types';
-import { HORIZON_END, TODAY, addDays, formatLong, formatMonthYear } from '../lib/dates';
+import { HORIZON_END, TODAY, addDays, formatLong, formatMonthYear, formatRelative, isOlderThanSixMonths } from '../lib/dates';
 import { useProfiles } from '../store/ProfileStore';
 
 interface LocationState {
@@ -68,6 +68,13 @@ export function ProfilePage() {
           <p className="profile-role">
             {consultant.seniority} {consultant.role}
           </p>
+          <p
+            className={`profile-updated${isOlderThanSixMonths(consultant.lastUpdated) ? ' stale' : ''}`}
+            title={`Last updated ${formatLong(consultant.lastUpdated)}`}
+          >
+            Updated {formatRelative(consultant.lastUpdated)}
+            {isOlderThanSixMonths(consultant.lastUpdated) && ' · may be out of date'}
+          </p>
           <dl className="facts">
             <div>
               <dt>Practice</dt>
@@ -81,12 +88,6 @@ export function ProfilePage() {
               <dt>Languages</dt>
               <dd>{consultant.languages.join(', ')}</dd>
             </div>
-            {consultant.updatedAt && (
-              <div>
-                <dt>Profile updated</dt>
-                <dd>{formatLong(new Date(consultant.updatedAt))}</dd>
-              </div>
-            )}
           </dl>
         </div>
         <div className="profile-actions">
@@ -116,7 +117,7 @@ export function ProfilePage() {
             {skills.map((s) => (
               <li key={s.name}>
                 <span className="skill-name">{s.name}</span>
-                <LevelMeter level={s.level} />
+                <LevelMeter level={s.level} focusable />
                 <span className="skill-level muted">{LEVEL_LABELS[s.level]}</span>
               </li>
             ))}

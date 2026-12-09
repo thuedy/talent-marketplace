@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Consultant, SkillLevel } from '../data/types';
-import { LEVEL_LABELS } from '../data/types';
+import { levelTooltip } from '../data/types';
 import { availabilitySummary } from '../lib/availability';
 
 export function Avatar({ consultant, size = 44 }: { consultant: Consultant; size?: number }) {
@@ -20,9 +20,20 @@ export function Avatar({ consultant, size = 44 }: { consultant: Consultant; size
   );
 }
 
-export function LevelMeter({ level }: { level: SkillLevel }) {
+/**
+ * Four bars for a skill level, with a tooltip like "Strong – Can lead the work and coach others".
+ * `focusable` lets keyboard users open the tooltip; leave it off inside links (cards).
+ */
+export function LevelMeter({ level, focusable = false }: { level: SkillLevel; focusable?: boolean }) {
+  const tip = levelTooltip(level);
   return (
-    <span className="level-meter" role="img" aria-label={`${LEVEL_LABELS[level]}, level ${level} of 4`}>
+    <span
+      className="level-meter has-tooltip"
+      data-tooltip={tip}
+      role="img"
+      aria-label={`Level ${level} of 4: ${tip}`}
+      tabIndex={focusable ? 0 : undefined}
+    >
       {[1, 2, 3, 4].map((i) => (
         <span key={i} className={i <= level ? 'on' : ''} />
       ))}
@@ -32,7 +43,7 @@ export function LevelMeter({ level }: { level: SkillLevel }) {
 
 export function SkillTag({ name, level, highlight }: { name: string; level?: SkillLevel; highlight?: boolean }) {
   return (
-    <span className={`skill-tag${highlight ? ' highlight' : ''}`} title={level ? `${name}: ${LEVEL_LABELS[level]}` : name}>
+    <span className={`skill-tag${highlight ? ' highlight' : ''}`}>
       {name}
       {level && <LevelMeter level={level} />}
     </span>

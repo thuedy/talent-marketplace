@@ -11,6 +11,8 @@ export interface Filters {
   seniority: Seniority[];
   skills: string[];
   minLevel: number; // 0 = any
+  locations: string[]; // any of these
+  languages: string[]; // speaks all of these
   minFree: number; // 0 = any
   from: string; // ISO date
   sort: SortOrder;
@@ -24,6 +26,8 @@ export const DEFAULT_FILTERS: Filters = {
   seniority: [],
   skills: [],
   minLevel: 0,
+  locations: [],
+  languages: [],
   minFree: 0,
   from: TODAY_ISO,
   sort: 'available',
@@ -42,6 +46,8 @@ export function readFilters(p: URLSearchParams): Filters {
     seniority: list(p.get('seniority')).filter((x): x is Seniority => SENIORITIES.includes(x as Seniority)),
     skills: list(p.get('skills')),
     minLevel: Number(p.get('level')) || 0,
+    locations: list(p.get('loc')),
+    languages: list(p.get('lang')),
     minFree: Number(p.get('free')) || 0,
     from: from && /^\d{4}-\d{2}-\d{2}$/.test(from) && from >= TODAY_ISO ? from : TODAY_ISO,
     sort: p.get('sort') === 'name' ? 'name' : 'available',
@@ -55,6 +61,8 @@ export function writeFilters(f: Filters): URLSearchParams {
   if (f.seniority.length) p.set('seniority', f.seniority.join(','));
   if (f.skills.length) p.set('skills', f.skills.join(','));
   if (f.minLevel) p.set('level', String(f.minLevel));
+  if (f.locations.length) p.set('loc', f.locations.join(','));
+  if (f.languages.length) p.set('lang', f.languages.join(','));
   if (f.minFree) p.set('free', String(f.minFree));
   if (f.from !== TODAY_ISO) p.set('from', f.from);
   if (f.sort !== 'available') p.set('sort', f.sort);
@@ -67,6 +75,8 @@ export function activeFilterCount(f: Filters): number {
     f.seniority.length +
     f.skills.length +
     (f.minLevel ? 1 : 0) +
+    f.locations.length +
+    f.languages.length +
     (f.minFree ? 1 : 0) +
     (f.from !== TODAY_ISO ? 1 : 0)
   );
@@ -87,6 +97,8 @@ export function applyFilters(consultants: Consultant[], f: Filters): Consultant[
     if (!matchesSearch(c, f.q)) return false;
     if (f.practice && c.practice !== f.practice) return false;
     if (f.seniority.length && !f.seniority.includes(c.seniority)) return false;
+    if (f.locations.length && !f.locations.includes(c.location)) return false;
+    if (!f.languages.every((l) => c.languages.includes(l))) return false;
     for (const name of f.skills) {
       const skill = c.skills.find((s) => s.name === name);
       if (!skill || skill.level < Math.max(1, f.minLevel)) return false;

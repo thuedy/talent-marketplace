@@ -19,6 +19,11 @@ export const LEVEL_DESCRIPTIONS: Record<SkillLevel, string> = {
   4: 'Go-to person in the company',
 };
 
+/** "Strong – Can lead the work and coach others": used wherever a skill level is explained. */
+export function levelTooltip(level: SkillLevel): string {
+  return `${LEVEL_LABELS[level]} – ${LEVEL_DESCRIPTIONS[level]}`;
+}
+
 export interface Skill {
   name: string;
   level: SkillLevel;
@@ -50,7 +55,7 @@ export interface Consultant {
   skills: Skill[];
   goals: DevelopmentGoals;
   pastProjects: PastProject[];
-  updatedAt?: string; // set when edited in this session
+  lastUpdated: string; // ISO date the profile was last updated
 }
 
 export interface Project {
