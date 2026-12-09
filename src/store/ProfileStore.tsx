@@ -1,13 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { consultants as seed } from '../data/mock';
 import type { Consultant } from '../data/types';
+import { TODAY, toISO } from '../lib/dates';
 
 /**
  * Holds consultant profiles for the session. Starts from the mock data;
  * edits are kept in sessionStorage so they survive a refresh but not a new tab.
  */
 
-const STORAGE_KEY = 'talent-marketplace:consultants:v1';
+const STORAGE_KEY = 'talent-marketplace:consultants:v2';
 
 type EditableFields = Pick<Consultant, 'skills' | 'goals'>;
 
@@ -43,7 +44,7 @@ export function ProfileStoreProvider({ children }: { children: ReactNode }) {
 
   const updateConsultant = useCallback((id: string, changes: EditableFields) => {
     setConsultants((prev) =>
-      prev.map((c) => (c.id === id ? { ...c, ...changes, updatedAt: new Date().toISOString() } : c)),
+      prev.map((c) => (c.id === id ? { ...c, ...changes, lastUpdated: toISO(TODAY) } : c)),
     );
   }, []);
 
@@ -55,7 +56,7 @@ export function ProfileStoreProvider({ children }: { children: ReactNode }) {
       getConsultant,
       updateConsultant,
       resetAll,
-      hasEdits: consultants.some((c) => c.updatedAt),
+      hasEdits: consultants !== seed,
     }),
     [consultants, getConsultant, updateConsultant, resetAll],
   );

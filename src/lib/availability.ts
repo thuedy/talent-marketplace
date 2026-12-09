@@ -135,7 +135,7 @@ export function availabilitySummary(consultantId: string): AvailabilitySummary {
       label: `Overbooked: ${load.booked[0]}% now`,
       tentative: tentativeNote(load, 0),
       detail: next
-        ? `${next.pct >= 100 ? 'Free' : `${next.pct}% free`} from ${formatShort(dateAtOffset(next.day))}`
+        ? `${next.pct}% free from ${formatShort(dateAtOffset(next.day))}`
         : 'Booked for more than full time',
       freeNow: 0,
       peak,
@@ -152,7 +152,7 @@ export function availabilitySummary(consultantId: string): AvailabilitySummary {
   const firstOver = load.booked.findIndex((b) => b > 100);
   return {
     tone: day === 0 ? (pct >= 50 ? 'good' : 'partial') : 'later',
-    label: pct >= 100 ? `Free ${when}` : `${pct}% free ${when}`,
+    label: `${pct}% free ${when}`,
     tentative: tentativeNote(load, day),
     detail: firstOver >= 0 ? `Overbooked from ${formatShort(dateAtOffset(firstOver))}` : undefined,
     freeNow,

@@ -102,6 +102,7 @@ export const consultants: Consultant[] = [
   // ---------- Design ----------
   {
     id: 'maija-korhonen',
+    lastUpdated: fromToday(-12),
     name: 'Maija Korhonen',
     role: 'Service Designer',
     seniority: 'Senior',
@@ -128,6 +129,7 @@ export const consultants: Consultant[] = [
   },
   {
     id: 'daniel-okafor',
+    lastUpdated: fromToday(-24),
     name: 'Daniel Okafor',
     role: 'UX Designer',
     seniority: 'Senior',
@@ -153,6 +155,7 @@ export const consultants: Consultant[] = [
   },
   {
     id: 'sofia-lindqvist',
+    lastUpdated: fromToday(-45),
     name: 'Sofia Lindqvist',
     role: 'UI Designer',
     seniority: 'Senior',
@@ -177,6 +180,7 @@ export const consultants: Consultant[] = [
   },
   {
     id: 'aino-laine',
+    lastUpdated: fromToday(-3),
     name: 'Aino Laine',
     role: 'Service Designer',
     seniority: 'Mid',
@@ -202,6 +206,7 @@ export const consultants: Consultant[] = [
   },
   {
     id: 'tomas-ferreira',
+    lastUpdated: fromToday(-230),
     name: 'Tomás Ferreira',
     role: 'UX Designer',
     seniority: 'Mid',
@@ -225,6 +230,7 @@ export const consultants: Consultant[] = [
   },
   {
     id: 'emma-virtanen',
+    lastUpdated: fromToday(-6),
     name: 'Emma Virtanen',
     role: 'UX Designer',
     seniority: 'Junior',
@@ -248,6 +254,7 @@ export const consultants: Consultant[] = [
   },
   {
     id: 'lukas-becker',
+    lastUpdated: fromToday(-70),
     name: 'Lukas Becker',
     role: 'Product Designer',
     seniority: 'Senior',
@@ -275,6 +282,7 @@ export const consultants: Consultant[] = [
   // ---------- Development ----------
   {
     id: 'mikko-heikkinen',
+    lastUpdated: fromToday(-400),
     name: 'Mikko Heikkinen',
     role: 'Full-stack Developer',
     seniority: 'Senior',
@@ -300,6 +308,7 @@ export const consultants: Consultant[] = [
   },
   {
     id: 'priya-raman',
+    lastUpdated: fromToday(-16),
     name: 'Priya Raman',
     role: 'Backend Developer',
     seniority: 'Senior',
@@ -324,6 +333,7 @@ export const consultants: Consultant[] = [
   },
   {
     id: 'jonas-berg',
+    lastUpdated: fromToday(-95),
     name: 'Jonas Berg',
     role: 'Frontend Developer',
     seniority: 'Mid',
@@ -347,6 +357,7 @@ export const consultants: Consultant[] = [
   },
   {
     id: 'elina-makinen',
+    lastUpdated: fromToday(-200),
     name: 'Elina Mäkinen',
     role: 'Mobile Developer',
     seniority: 'Mid',
@@ -370,6 +381,7 @@ export const consultants: Consultant[] = [
   },
   {
     id: 'oskar-nieminen',
+    lastUpdated: fromToday(-2),
     name: 'Oskar Nieminen',
     role: 'Frontend Developer',
     seniority: 'Junior',
@@ -392,6 +404,7 @@ export const consultants: Consultant[] = [
   },
   {
     id: 'hannah-schmidt',
+    lastUpdated: fromToday(-130),
     name: 'Hannah Schmidt',
     role: 'Cloud Engineer',
     seniority: 'Senior',
@@ -417,6 +430,7 @@ export const consultants: Consultant[] = [
   },
   {
     id: 'ville-salonen',
+    lastUpdated: fromToday(-210),
     name: 'Ville Salonen',
     role: 'Backend Developer',
     seniority: 'Mid',
@@ -441,6 +455,7 @@ export const consultants: Consultant[] = [
   },
   {
     id: 'leila-haddad',
+    lastUpdated: fromToday(-9),
     name: 'Leila Haddad',
     role: 'Full-stack Developer',
     seniority: 'Junior',
@@ -466,6 +481,7 @@ export const consultants: Consultant[] = [
   // ---------- Data ----------
   {
     id: 'antti-rantanen',
+    lastUpdated: fromToday(-28),
     name: 'Antti Rantanen',
     role: 'Data Scientist',
     seniority: 'Senior',
@@ -490,6 +506,7 @@ export const consultants: Consultant[] = [
   },
   {
     id: 'chloe-martin',
+    lastUpdated: fromToday(-60),
     name: 'Chloe Martin',
     role: 'Data Engineer',
     seniority: 'Senior',
@@ -514,6 +531,7 @@ export const consultants: Consultant[] = [
   },
   {
     id: 'sami-koskinen',
+    lastUpdated: fromToday(-19),
     name: 'Sami Koskinen',
     role: 'Data Engineer',
     seniority: 'Mid',
@@ -537,6 +555,7 @@ export const consultants: Consultant[] = [
   },
   {
     id: 'ingrid-solberg',
+    lastUpdated: fromToday(-300),
     name: 'Ingrid Solberg',
     role: 'Analytics Engineer',
     seniority: 'Mid',
@@ -560,6 +579,7 @@ export const consultants: Consultant[] = [
   },
   {
     id: 'noah-fischer',
+    lastUpdated: fromToday(-1),
     name: 'Noah Fischer',
     role: 'Data Analyst',
     seniority: 'Junior',

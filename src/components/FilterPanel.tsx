@@ -6,10 +6,54 @@ import { DEFAULT_FILTERS, activeFilterCount, type Filters } from '../lib/filters
 interface Props {
   filters: Filters;
   skillOptions: string[];
+  locationOptions: string[];
+  languageOptions: string[];
   onChange: (next: Filters) => void;
 }
 
-export function FilterPanel({ filters, skillOptions, onChange }: Props) {
+/** A pick list that adds values as removable tags (used for skills and languages). */
+function TagPicker({
+  label,
+  placeholder,
+  options,
+  selected,
+  onChange,
+}: {
+  label: string;
+  placeholder: string;
+  options: string[];
+  selected: string[];
+  onChange: (next: string[]) => void;
+}) {
+  return (
+    <>
+      <select aria-label={label} value="" onChange={(e) => e.target.value && onChange([...selected, e.target.value])}>
+        <option value="">{placeholder}</option>
+        {options
+          .filter((o) => !selected.includes(o))
+          .map((o) => (
+            <option key={o} value={o}>
+              {o}
+            </option>
+          ))}
+      </select>
+      {selected.length > 0 && (
+        <div className="selected-tags">
+          {selected.map((s) => (
+            <span key={s} className="removable-tag">
+              {s}
+              <button aria-label={`Remove ${s}`} onClick={() => onChange(selected.filter((x) => x !== s))}>
+                ×
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+export function FilterPanel({ filters, skillOptions, locationOptions, languageOptions, onChange }: Props) {
   const id = useId();
   const set = (patch: Partial<Filters>) => onChange({ ...filters, ...patch });
   const count = activeFilterCount(filters);
@@ -57,33 +101,48 @@ export function FilterPanel({ filters, skillOptions, onChange }: Props) {
       </fieldset>
 
       <fieldset className="filter-group">
+        <legend>Location</legend>
+        <div className="checks checks-grid">
+          {locationOptions.map((loc) => (
+            <label key={loc} className="check">
+              <input
+                type="checkbox"
+                checked={filters.locations.includes(loc)}
+                onChange={() =>
+                  set({
+                    locations: filters.locations.includes(loc)
+                      ? filters.locations.filter((x) => x !== loc)
+                      : [...filters.locations, loc],
+                  })
+                }
+              />
+              {loc}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="filter-group">
+        <legend>Languages</legend>
+        <TagPicker
+          label="Add a language"
+          placeholder="Add a language…"
+          options={languageOptions}
+          selected={filters.languages}
+          onChange={(languages) => set({ languages })}
+        />
+        {filters.languages.length > 1 && <p className="hint">Shows people who speak all of these.</p>}
+      </fieldset>
+
+      <fieldset className="filter-group">
         <legend>Skills</legend>
-        <select
-          aria-label="Add a skill"
-          value=""
-          onChange={(e) => e.target.value && set({ skills: [...filters.skills, e.target.value] })}
-        >
-          <option value="">Add a skill…</option>
-          {skillOptions
-            .filter((s) => !filters.skills.includes(s))
-            .map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-        </select>
-        {filters.skills.length > 0 && (
-          <div className="selected-tags">
-            {filters.skills.map((s) => (
-              <span key={s} className="removable-tag">
-                {s}
-                <button aria-label={`Remove ${s}`} onClick={() => set({ skills: filters.skills.filter((x) => x !== s) })}>
-                  ×
-                </button>
-              </span>
-            ))}
-          </div>
-        )}
+        <TagPicker
+          label="Add a skill"
+          placeholder="Add a skill…"
+          options={skillOptions}
+          selected={filters.skills}
+          onChange={(skills) => set({ skills })}
+        />
         <label className="field-label" htmlFor={`${id}-level`}>
           Minimum level
         </label>

@@ -18,6 +18,14 @@ export function PeopleListPage() {
     () => Array.from(new Set(consultants.flatMap((c) => c.skills.map((s) => s.name)))).sort((a, b) => a.localeCompare(b)),
     [consultants],
   );
+  const locationOptions = useMemo(
+    () => Array.from(new Set(consultants.map((c) => c.location))).sort((a, b) => a.localeCompare(b)),
+    [consultants],
+  );
+  const languageOptions = useMemo(
+    () => Array.from(new Set(consultants.flatMap((c) => c.languages))).sort((a, b) => a.localeCompare(b)),
+    [consultants],
+  );
   const results = useMemo(() => applyFilters(consultants, filters), [consultants, filters]);
 
   const fromLabel = filters.from === toISO(TODAY) ? 'today' : formatShort(filters.from);
@@ -32,7 +40,13 @@ export function PeopleListPage() {
       </div>
 
       <div className="people-layout">
-        <FilterPanel filters={filters} skillOptions={skillOptions} onChange={setFilters} />
+        <FilterPanel
+          filters={filters}
+          skillOptions={skillOptions}
+          locationOptions={locationOptions}
+          languageOptions={languageOptions}
+          onChange={setFilters}
+        />
 
         <section className="results" aria-label="Results">
           <div className="search-row">
@@ -73,7 +87,7 @@ export function PeopleListPage() {
             </div>
           ) : (
             <EmptyState title="No one matches these filters.">
-              <p className="muted">Try a lower availability, a later start date or fewer skills.</p>
+              <p className="muted">Try fewer filters, a lower availability or a later start date.</p>
               <button className="btn" onClick={() => setFilters({ ...DEFAULT_FILTERS })}>
                 Clear search and filters
               </button>

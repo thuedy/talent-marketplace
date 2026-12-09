@@ -34,6 +34,11 @@ export function PersonCard({ consultant, highlightSkills }: { consultant: Consul
           <SkillTag key={s.name} name={s.name} level={s.level} highlight={highlightSkills.includes(s.name)} />
         ))}
       </div>
+      {consultant.goals.skillsToGrow.length > 0 && (
+        <p className="person-card-goals" title={`Wants to grow: ${consultant.goals.skillsToGrow.join(', ')}`}>
+          <span className="muted">Wants to grow:</span> {consultant.goals.skillsToGrow.join(', ')}
+        </p>
+      )}
       <div className="person-card-foot">
         <AvailabilityChip consultantId={consultant.id} showDetail />
       </div>

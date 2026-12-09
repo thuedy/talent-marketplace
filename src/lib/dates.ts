@@ -82,3 +82,25 @@ export function formatRange(start: string, end: string): string {
 export function formatLongRange(start: string, end: string): string {
   return `${formatLong(start)} – ${formatLong(end)}`;
 }
+
+/** "today", "yesterday", "5 days ago", "3 weeks ago", "4 months ago", "over a year ago" */
+export function formatRelative(iso: string): string {
+  const days = diffDays(parseISO(iso), TODAY);
+  if (days <= 0) return 'today';
+  if (days === 1) return 'yesterday';
+  if (days < 7) return `${days} days ago`;
+  if (days < 30) {
+    const w = Math.floor(days / 7);
+    return w === 1 ? '1 week ago' : `${w} weeks ago`;
+  }
+  if (days < 365) {
+    const m = Math.max(1, Math.floor(days / 30.44));
+    return m === 1 ? '1 month ago' : `${m} months ago`;
+  }
+  return 'over a year ago';
+}
+
+/** True if the date is more than 6 months before today. */
+export function isOlderThanSixMonths(iso: string): boolean {
+  return parseISO(iso) < addMonths(TODAY, -6);
+}

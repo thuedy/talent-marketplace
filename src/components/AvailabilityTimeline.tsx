@@ -30,6 +30,9 @@ interface Row {
 
 const pct = (day: number) => `${(day / HORIZON_DAYS) * 100}%`;
 
+/** Narrowest gap (in pixels) that gets a "50% free" label in the Total booked row. */
+const MIN_FREE_LABEL_PX = 70;
+
 /** Bars too short to hold their text get the label beside them. */
 const isNarrow = (r: Row) => r.to - r.from + 1 < 28;
 
@@ -139,7 +142,24 @@ function LoadStrip({ consultantId }: { consultantId: string }) {
       while (i + 1 < HORIZON_DAYS && load.absence[i + 1]) i++;
       absences.push({ from: start, to: i });
     }
+    // Stretches of days with the same free capacity (no absence), labelled where wide enough.
+    const freeLabels: { key: number; text: string; cx: number; cy: number }[] = [];
+    for (let i = 0; i < HORIZON_DAYS; i++) {
+      const free = freeOn(load, i);
+      if (free <= 0 || load.absence[i]) continue;
+      const start = i;
+      while (i + 1 < HORIZON_DAYS && !load.absence[i + 1] && freeOn(load, i + 1) === free) i++;
+      if (x(i + 1) - x(start) < MIN_FREE_LABEL_PX) continue;
+      freeLabels.push({
+        key: start,
+        text: `${free}% free`,
+        cx: (x(start) + x(i + 1)) / 2,
+        cy: (y(100) + y(capped[start])) / 2,
+      });
+    }
+
     return {
+      freeLabels,
       confirmed: bandPath(zero, confirmed, x, y),
       tentative: bandPath(confirmed, capped, x, y),
       over: bandPath(hundred, overTop, x, y),
@@ -191,6 +211,11 @@ function LoadStrip({ consultantId }: { consultantId: string }) {
             <rect key={r.from} x={x(r.from)} y={0} width={x(r.to + 1) - x(r.from)} height={height} fill="url(#absence-hatch)" opacity={0.9} />
           ))}
           <line x1={0} x2={width} y1={y(100)} y2={y(100)} className="capacity-line" />
+          {bands.freeLabels.map((l) => (
+            <text key={l.key} x={l.cx} y={l.cy} className="free-label" textAnchor="middle" dominantBaseline="central">
+              {l.text}
+            </text>
+          ))}
           {hover !== null && <line x1={x(hover + 0.5)} x2={x(hover + 0.5)} y1={0} y2={height} className="hover-line" />}
         </svg>
       )}

@@ -2,7 +2,7 @@ import { useId, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Card, EmptyState } from '../components/ui';
 import { SKILL_CATALOG } from '../data/mock';
-import { LEVEL_DESCRIPTIONS, LEVEL_LABELS, type Skill, type SkillLevel } from '../data/types';
+import { LEVEL_DESCRIPTIONS, LEVEL_LABELS, levelTooltip, type Skill, type SkillLevel } from '../data/types';
 import { useProfiles } from '../store/ProfileStore';
 
 const LEVELS: SkillLevel[] = [1, 2, 3, 4];
@@ -17,7 +17,7 @@ function LevelPicker({ value, onChange, label }: { value: SkillLevel; onChange: 
           role="radio"
           aria-checked={value === l}
           className={value === l ? 'on' : value > l ? 'below' : ''}
-          title={`${LEVEL_LABELS[l]}: ${LEVEL_DESCRIPTIONS[l]}`}
+          title={levelTooltip(l)}
           onClick={() => onChange(l)}
         >
           <span className="level-num">{l}</span>
