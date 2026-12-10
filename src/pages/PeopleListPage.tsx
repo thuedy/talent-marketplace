@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { FilterPanel } from '../components/FilterPanel';
+import { PeopleTimeline } from '../components/PeopleTimeline';
 import { PersonCard } from '../components/PersonCard';
 import { EmptyState } from '../components/ui';
 import { formatShort, TODAY, toISO } from '../lib/dates';
@@ -70,6 +71,19 @@ export function PeopleListPage() {
                 </span>
               )}
             </p>
+            <div className="results-controls">
+              <div className="view-toggle" role="group" aria-label="View">
+                {(['cards', 'timeline'] as const).map((v) => (
+                  <button
+                    key={v}
+                    className={filters.view === v ? 'on' : ''}
+                    aria-pressed={filters.view === v}
+                    onClick={() => setFilters({ ...filters, view: v })}
+                  >
+                    {v === 'cards' ? 'Cards' : 'Timeline'}
+                  </button>
+                ))}
+              </div>
             <label className="sort">
               Sort by
               <select value={filters.sort} onChange={(e) => setFilters({ ...filters, sort: e.target.value as Filters['sort'] })}>
@@ -77,9 +91,17 @@ export function PeopleListPage() {
                 <option value="name">Name (A–Z)</option>
               </select>
             </label>
+            </div>
           </div>
 
-          {results.length > 0 ? (
+          {results.length > 0 && filters.view === 'timeline' ? (
+            <PeopleTimeline
+              consultants={results}
+              highlightSkills={filters.skills}
+              from={filters.from}
+              showWindow={filters.minFree > 0 || filters.from !== toISO(TODAY)}
+            />
+          ) : results.length > 0 ? (
             <div className="card-grid">
               {results.map((c) => (
                 <PersonCard key={c.id} consultant={c} highlightSkills={filters.skills} />
@@ -88,7 +110,7 @@ export function PeopleListPage() {
           ) : (
             <EmptyState title="No one matches these filters.">
               <p className="muted">Try fewer filters, a lower availability or a later start date.</p>
-              <button className="btn" onClick={() => setFilters({ ...DEFAULT_FILTERS })}>
+              <button className="btn" onClick={() => setFilters({ ...DEFAULT_FILTERS, view: filters.view })}>
                 Clear search and filters
               </button>
             </EmptyState>

@@ -1,19 +1,17 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { projectById } from '../data/mock';
 import { absencesFor, assignmentsFor, clampToHorizon, dailyLoad, freeOn } from '../lib/availability';
 import {
   HORIZON_DAYS,
-  HORIZON_END,
   TODAY,
-  addMonths,
   dateAtOffset,
   dayOffset,
-  diffDays,
   formatLongRange,
   formatRange,
   formatShort,
   formatWithWeekday,
 } from '../lib/dates';
+import { HatchPatterns, monthTicks, pct, useSize } from './timelineShared';
 
 interface Row {
   id: string;
@@ -27,8 +25,6 @@ interface Row {
   startsBefore: boolean;
   endsAfter: boolean;
 }
-
-const pct = (day: number) => `${(day / HORIZON_DAYS) * 100}%`;
 
 /** Narrowest gap (in pixels) that gets a "50% free" label in the Total booked row. */
 const MIN_FREE_LABEL_PX = 70;
@@ -73,34 +69,6 @@ function useRows(consultantId: string): Row[] {
     }
     return rows.sort((a, b) => a.from - b.from || (a.kind === 'absence' ? 1 : -1));
   }, [consultantId]);
-}
-
-function monthTicks() {
-  const ticks: { day: number; label: string }[] = [];
-  let m = new Date(TODAY.getFullYear(), TODAY.getMonth() + 1, 1);
-  while (m < HORIZON_END) {
-    const label = m.getMonth() === 0 ? `Jan ${m.getFullYear()}` : m.toLocaleDateString('en-GB', { month: 'short' });
-    ticks.push({ day: diffDays(TODAY, m), label });
-    m = addMonths(m, 1);
-  }
-  return ticks;
-}
-
-/** Track an element's size so the SVG can draw in real pixels (keeps hatching undistorted). */
-function useSize<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
-  const [size, setSize] = useState({ width: 0, height: 0 });
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect;
-      setSize({ width, height });
-    });
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  return [ref, size] as const;
 }
 
 /** Step path between a lower and an upper value per day (zero height where they're equal). */
@@ -194,16 +162,7 @@ function LoadStrip({ consultantId }: { consultantId: string }) {
     <div className="load-strip" ref={ref} onMouseMove={onMove} onMouseLeave={() => setHover(null)}>
       {bands && (
         <svg width={width} height={height} aria-hidden="true">
-          <defs>
-            <pattern id="tentative-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
-              <rect width="7" height="7" fill="var(--accent-soft)" />
-              <line x1="0" y1="0" x2="0" y2="7" stroke="var(--accent-tint)" strokeWidth="5" />
-            </pattern>
-            <pattern id="absence-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
-              <rect width="7" height="7" fill="var(--absence-bg)" />
-              <line x1="0" y1="0" x2="0" y2="7" stroke="var(--absence-line)" strokeWidth="3" />
-            </pattern>
-          </defs>
+          <HatchPatterns />
           <path d={bands.confirmed} className="load-area" />
           <path d={bands.tentative} className="load-tentative" />
           <path d={bands.over} className="load-over" />

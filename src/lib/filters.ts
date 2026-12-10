@@ -4,6 +4,7 @@ import { compareAvailability, matchesAvailability } from './availability';
 import { TODAY, dayOffset, toISO } from './dates';
 
 export type SortOrder = 'available' | 'name';
+export type ViewMode = 'cards' | 'timeline';
 
 export interface Filters {
   q: string;
@@ -16,6 +17,7 @@ export interface Filters {
   minFree: number; // 0 = any
   from: string; // ISO date
   sort: SortOrder;
+  view: ViewMode; // not a filter, but kept in the URL the same way
 }
 
 const TODAY_ISO = toISO(TODAY);
@@ -31,6 +33,7 @@ export const DEFAULT_FILTERS: Filters = {
   minFree: 0,
   from: TODAY_ISO,
   sort: 'available',
+  view: 'cards',
 };
 
 function list(v: string | null): string[] {
@@ -51,6 +54,7 @@ export function readFilters(p: URLSearchParams): Filters {
     minFree: Number(p.get('free')) || 0,
     from: from && /^\d{4}-\d{2}-\d{2}$/.test(from) && from >= TODAY_ISO ? from : TODAY_ISO,
     sort: p.get('sort') === 'name' ? 'name' : 'available',
+    view: p.get('view') === 'timeline' ? 'timeline' : 'cards',
   };
 }
 
@@ -66,6 +70,7 @@ export function writeFilters(f: Filters): URLSearchParams {
   if (f.minFree) p.set('free', String(f.minFree));
   if (f.from !== TODAY_ISO) p.set('from', f.from);
   if (f.sort !== 'available') p.set('sort', f.sort);
+  if (f.view !== 'cards') p.set('view', f.view);
   return p;
 }
 
