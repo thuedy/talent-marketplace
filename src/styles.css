@@ -1350,7 +1350,9 @@ textarea {
 }
 
 .has-tooltip:hover::after,
-.has-tooltip:focus-visible::after {
+.has-tooltip:focus-visible::after,
+.skill-tag:hover .has-tooltip::after,
+.skill-list li:hover .has-tooltip::after {
   opacity: 1;
   transform: none;
 }
@@ -1358,6 +1360,12 @@ textarea {
 .level-meter.has-tooltip {
   cursor: help;
   padding: 3px 0;
+}
+
+/* The whole skill box opens the level tooltip, not just the bars. */
+.skill-tag:has(.has-tooltip),
+.skill-list li:has(.has-tooltip) {
+  cursor: help;
 }
 
 .person-card-goals {
