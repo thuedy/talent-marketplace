@@ -68,7 +68,7 @@ export function FilterPanel({ filters, skillOptions, locationOptions, languageOp
       <div className="filters-head">
         <h2>Filters</h2>
         {count > 0 && (
-          <button className="link-button" onClick={() => onChange({ ...DEFAULT_FILTERS, q: filters.q, sort: filters.sort })}>
+          <button className="link-button" onClick={() => onChange({ ...DEFAULT_FILTERS, q: filters.q, sort: filters.sort, view: filters.view })}>
             Clear all
           </button>
         )}
