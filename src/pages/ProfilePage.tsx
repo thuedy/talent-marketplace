@@ -1,15 +1,64 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { AvailabilityTimeline } from '../components/AvailabilityTimeline';
-import { AvailabilityChip, Avatar, Card, EmptyState, LevelMeter, SkillTag } from '../components/ui';
+import { Avatar, Card, EmptyState, LevelMeter, SkillTag } from '../components/ui';
 import { ME_ID } from '../data/mock';
 import { LEVEL_LABELS } from '../data/types';
+import { availabilityHeadline } from '../lib/availability';
 import { HORIZON_END, TODAY, addDays, formatLong, formatMonthYear, formatRelative, isOlderThanSixMonths } from '../lib/dates';
 import { useProfiles } from '../store/ProfileStore';
 
 interface LocationState {
   listSearch?: string;
   saved?: boolean;
+}
+
+/** The "About me" text, cut to 3 lines with a Read more toggle when it's longer. */
+function AboutIntro({ text }: { text: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [overflows, setOverflows] = useState(false);
+  const id = useId();
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const check = () => {
+      if (!expanded) setOverflows(el.scrollHeight > el.clientHeight + 1);
+    };
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [text, expanded]);
+
+  return (
+    <div className="profile-about">
+      <div ref={ref} id={id} className={`profile-about-text${expanded ? ' expanded' : ''}`}>
+        {text.split(/\n\s*\n/).map((para, i) => (
+          <p key={i}>{para}</p>
+        ))}
+      </div>
+      {(overflows || expanded) && (
+        <button className="link-button small" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(!expanded)}>
+          {expanded ? 'Show less' : 'Read more'}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function AvailabilitySummary({ consultantId }: { consultantId: string }) {
+  const h = availabilityHeadline(consultantId);
+  return (
+    <div className={`headline headline-${h.tone}`}>
+      <p className="headline-main">
+        <span className="chip-dot" aria-hidden="true" />
+        {h.main}
+      </p>
+      {h.secondary && <p className="headline-secondary">{h.secondary}</p>}
+    </div>
+  );
 }
 
 export function ProfilePage() {
@@ -45,6 +94,9 @@ export function ProfilePage() {
 
   const skills = [...consultant.skills].sort((a, b) => b.level - a.level || a.name.localeCompare(b.name));
   const pastProjects = [...consultant.pastProjects].sort((a, b) => b.end.localeCompare(a.end));
+  const growing = new Set(consultant.goals.skillsToGrow.map((s) => s.toLowerCase()));
+  const editPath = `/people/${consultant.id}/edit`;
+  const stale = isOlderThanSixMonths(consultant.lastUpdated);
 
   return (
     <div className="page profile-page">
@@ -68,13 +120,23 @@ export function ProfilePage() {
           <p className="profile-role">
             {consultant.seniority} {consultant.role}
           </p>
-          <p
-            className={`profile-updated${isOlderThanSixMonths(consultant.lastUpdated) ? ' stale' : ''}`}
-            title={`Last updated ${formatLong(consultant.lastUpdated)}`}
-          >
+          <p className={`profile-updated${stale ? ' stale' : ''}`} title={`Last updated ${formatLong(consultant.lastUpdated)}`}>
             Updated {formatRelative(consultant.lastUpdated)}
-            {isOlderThanSixMonths(consultant.lastUpdated) && ' · may be out of date'}
+            {stale && ' · may be out of date'}
           </p>
+
+          {consultant.about ? (
+            <AboutIntro key={consultant.id} text={consultant.about} />
+          ) : (
+            isMe && (
+              <p className="profile-about-empty">
+                <Link to={editPath} state={{ listSearch: state.listSearch }}>
+                  Add an intro
+                </Link>
+              </p>
+            )
+          )}
+
           <dl className="facts">
             <div>
               <dt>Practice</dt>
@@ -91,9 +153,9 @@ export function ProfilePage() {
           </dl>
         </div>
         <div className="profile-actions">
-          <AvailabilityChip consultantId={consultant.id} showDetail />
+          <AvailabilitySummary consultantId={consultant.id} />
           {isMe && (
-            <Link to={`/people/${consultant.id}/edit`} state={{ listSearch: state.listSearch }} className="btn btn-primary">
+            <Link to={editPath} state={{ listSearch: state.listSearch }} className="btn btn-primary">
               Edit profile
             </Link>
           )}
@@ -102,6 +164,7 @@ export function ProfilePage() {
 
       <Card
         title="Availability"
+        className="card-primary"
         aside={
           <span className="muted small">
             Next 6 months: {formatLong(TODAY)} – {formatLong(addDays(HORIZON_END, -1))}
@@ -112,59 +175,75 @@ export function ProfilePage() {
       </Card>
 
       <div className="profile-grid">
-        <Card title="Skills" aside={<span className="muted small">{skills.length} skills · levels 1–4</span>}>
+        <Card title="Skills & experience" className="card-primary">
+          <div className="sub-heading-row">
+            <h3 className="sub-heading">Skills</h3>
+            <span className="muted small">{skills.length} skills · levels 1–4</span>
+          </div>
           <ul className="skill-list">
             {skills.map((s) => (
               <li key={s.name}>
-                <span className="skill-name">{s.name}</span>
+                <span className="skill-name">
+                  {s.name}
+                  {growing.has(s.name.toLowerCase()) && (
+                    <span className="growing-tag" title="Also listed under skills to grow">
+                      Growing
+                    </span>
+                  )}
+                </span>
                 <LevelMeter level={s.level} focusable />
                 <span className="skill-level muted">{LEVEL_LABELS[s.level]}</span>
               </li>
             ))}
           </ul>
+
+          <h3 className="sub-heading">Past projects</h3>
+          <ul className="past-projects">
+            {pastProjects.map((p) => (
+              <li key={p.name + p.start}>
+                <div className="past-project-head">
+                  <strong>{p.name}</strong>
+                  <span className="muted small">
+                    {formatMonthYear(p.start)} – {formatMonthYear(p.end)}
+                  </span>
+                </div>
+                <p className="muted small">
+                  {p.client} · {p.role}
+                </p>
+                <p className="small">{p.summary}</p>
+                {p.skills && p.skills.length > 0 && (
+                  <div className="skill-tags project-skills" aria-label="Skills used">
+                    {p.skills.map((name) => (
+                      <SkillTag key={name} name={name} />
+                    ))}
+                  </div>
+                )}
+              </li>
+            ))}
+            {pastProjects.length === 0 && <li className="muted">No past projects added yet.</li>}
+          </ul>
         </Card>
 
-        <div className="profile-side">
-          <Card title="Development goals">
-            <h3 className="sub-heading">Skills to grow</h3>
-            {consultant.goals.skillsToGrow.length ? (
-              <div className="skill-tags">
-                {consultant.goals.skillsToGrow.map((s) => (
-                  <SkillTag key={s} name={s} />
-                ))}
-              </div>
-            ) : (
-              <p className="muted">None added yet.</p>
-            )}
-            <h3 className="sub-heading">Preferred next project</h3>
-            <p>{consultant.goals.preferredNextProject || <span className="muted">None added yet.</span>}</p>
-            {consultant.goals.note && (
-              <>
-                <h3 className="sub-heading">Notes for staffing</h3>
-                <p>{consultant.goals.note}</p>
-              </>
-            )}
-          </Card>
-
-          <Card title="Past projects">
-            <ul className="past-projects">
-              {pastProjects.map((p) => (
-                <li key={p.name + p.start}>
-                  <div className="past-project-head">
-                    <strong>{p.name}</strong>
-                    <span className="muted small">
-                      {formatMonthYear(p.start)} – {formatMonthYear(p.end)}
-                    </span>
-                  </div>
-                  <p className="muted small">
-                    {p.client} · {p.role}
-                  </p>
-                  <p className="small">{p.summary}</p>
-                </li>
+        <Card title="Growth & preferences">
+          <h3 className="sub-heading">Skills to grow</h3>
+          {consultant.goals.skillsToGrow.length ? (
+            <div className="skill-tags">
+              {consultant.goals.skillsToGrow.map((s) => (
+                <SkillTag key={s} name={s} />
               ))}
-            </ul>
-          </Card>
-        </div>
+            </div>
+          ) : (
+            <p className="muted">None added yet.</p>
+          )}
+          <h3 className="sub-heading">Preferred next project</h3>
+          <p>{consultant.goals.preferredNextProject || <span className="muted">None added yet.</span>}</p>
+          {consultant.goals.note && (
+            <>
+              <h3 className="sub-heading">Notes for staffing</h3>
+              <p>{consultant.goals.note}</p>
+            </>
+          )}
+        </Card>
       </div>
     </div>
   );

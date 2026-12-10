@@ -10,7 +10,7 @@ import { TODAY, toISO } from '../lib/dates';
 
 const STORAGE_KEY = 'talent-marketplace:consultants:v2';
 
-type EditableFields = Pick<Consultant, 'skills' | 'goals'>;
+type EditableFields = Pick<Consultant, 'skills' | 'goals' | 'about'>;
 
 interface ProfileStore {
   consultants: Consultant[];

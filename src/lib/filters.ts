@@ -6,12 +6,17 @@ import { TODAY, dayOffset, toISO } from './dates';
 export type SortOrder = 'available' | 'name';
 export type ViewMode = 'cards' | 'timeline';
 
+/** A selected skill and the lowest level that counts (0 = any level). */
+export interface SkillFilter {
+  name: string;
+  minLevel: number;
+}
+
 export interface Filters {
   q: string;
   practice: Practice | '';
   seniority: Seniority[];
-  skills: string[];
-  minLevel: number; // 0 = any
+  skills: SkillFilter[]; // must meet every one, each at its own level
   locations: string[]; // any of these
   languages: string[]; // speaks all of these
   minFree: number; // 0 = any
@@ -27,7 +32,6 @@ export const DEFAULT_FILTERS: Filters = {
   practice: '',
   seniority: [],
   skills: [],
-  minLevel: 0,
   locations: [],
   languages: [],
   minFree: 0,
@@ -40,6 +44,21 @@ function list(v: string | null): string[] {
   return v ? v.split(',').filter(Boolean) : [];
 }
 
+/**
+ * Skills in the URL: "Figma:3,React" (no number = any level).
+ * Older links used one "level" param for all skills; it still applies where a skill has no level of its own.
+ */
+function readSkills(v: string | null, legacyLevel: number): SkillFilter[] {
+  return list(v).map((item) => {
+    const m = /^(.*):([0-4])$/.exec(item);
+    return m ? { name: m[1], minLevel: Number(m[2]) } : { name: item, minLevel: legacyLevel };
+  });
+}
+
+function writeSkills(skills: SkillFilter[]): string {
+  return skills.map((s) => (s.minLevel ? `${s.name}:${s.minLevel}` : s.name)).join(',');
+}
+
 export function readFilters(p: URLSearchParams): Filters {
   const practice = p.get('practice') as Practice | null;
   const from = p.get('from');
@@ -47,8 +66,7 @@ export function readFilters(p: URLSearchParams): Filters {
     q: p.get('q') ?? '',
     practice: practice && PRACTICES.includes(practice) ? practice : '',
     seniority: list(p.get('seniority')).filter((x): x is Seniority => SENIORITIES.includes(x as Seniority)),
-    skills: list(p.get('skills')),
-    minLevel: Number(p.get('level')) || 0,
+    skills: readSkills(p.get('skills'), Math.min(4, Math.max(0, Number(p.get('level')) || 0))),
     locations: list(p.get('loc')),
     languages: list(p.get('lang')),
     minFree: Number(p.get('free')) || 0,
@@ -63,8 +81,7 @@ export function writeFilters(f: Filters): URLSearchParams {
   if (f.q) p.set('q', f.q);
   if (f.practice) p.set('practice', f.practice);
   if (f.seniority.length) p.set('seniority', f.seniority.join(','));
-  if (f.skills.length) p.set('skills', f.skills.join(','));
-  if (f.minLevel) p.set('level', String(f.minLevel));
+  if (f.skills.length) p.set('skills', writeSkills(f.skills));
   if (f.locations.length) p.set('loc', f.locations.join(','));
   if (f.languages.length) p.set('lang', f.languages.join(','));
   if (f.minFree) p.set('free', String(f.minFree));
@@ -79,7 +96,6 @@ export function activeFilterCount(f: Filters): number {
     (f.practice ? 1 : 0) +
     f.seniority.length +
     f.skills.length +
-    (f.minLevel ? 1 : 0) +
     f.locations.length +
     f.languages.length +
     (f.minFree ? 1 : 0) +
@@ -104,9 +120,9 @@ export function applyFilters(consultants: Consultant[], f: Filters): Consultant[
     if (f.seniority.length && !f.seniority.includes(c.seniority)) return false;
     if (f.locations.length && !f.locations.includes(c.location)) return false;
     if (!f.languages.every((l) => c.languages.includes(l))) return false;
-    for (const name of f.skills) {
-      const skill = c.skills.find((s) => s.name === name);
-      if (!skill || skill.level < Math.max(1, f.minLevel)) return false;
+    for (const want of f.skills) {
+      const skill = c.skills.find((s) => s.name === want.name);
+      if (!skill || skill.level < Math.max(1, want.minLevel)) return false;
     }
     if (!matchesAvailability(c.id, f.minFree, fromDay)) return false;
     return true;

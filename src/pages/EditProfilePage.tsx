@@ -43,6 +43,7 @@ export function EditProfilePage() {
   const consultant = getConsultant(id);
   const formId = useId();
 
+  const [about, setAbout] = useState(() => consultant?.about ?? '');
   const [skills, setSkills] = useState<Skill[]>(() => consultant?.skills ?? []);
   const [newSkill, setNewSkill] = useState('');
   const [newLevel, setNewLevel] = useState<SkillLevel>(2);
@@ -88,6 +89,7 @@ export function EditProfilePage() {
   const save = (e: FormEvent) => {
     e.preventDefault();
     updateConsultant(consultant.id, {
+      about: about.trim() || undefined,
       skills,
       goals: {
         skillsToGrow: growSkills,
@@ -113,9 +115,23 @@ export function EditProfilePage() {
       <div className="page-head">
         <div>
           <h1>Edit profile</h1>
-          <p className="muted">{consultant.name}: update your skills and what you want to work on next.</p>
+          <p className="muted">{consultant.name}: update your profile, skills and what you want to work on next.</p>
         </div>
       </div>
+
+      <Card title="About me">
+        <label className="field-label" htmlFor={`${formId}-about`}>
+          Your background, experience and preferences, in your own words
+        </label>
+        <textarea
+          id={`${formId}-about`}
+          rows={5}
+          value={about}
+          onChange={(e) => setAbout(e.target.value)}
+          placeholder="e.g. 8 years in service design, mostly in healthcare and the public sector. I enjoy research-heavy projects and coaching juniors. Happy to travel within the Nordics."
+        />
+        <p className="hint">Shown at the top of your profile. Leave an empty line between paragraphs.</p>
+      </Card>
 
       <Card title="Skills" aside={<span className="muted small">{skills.length} skills</span>}>
         <ul className="level-guide">

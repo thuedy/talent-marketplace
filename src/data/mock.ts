@@ -94,8 +94,16 @@ type SkillTuple = [string, SkillLevel];
 const s = (list: SkillTuple[]) => list.map(([name, level]) => ({ name, level }));
 
 /** Past project with start/end given in days from today (negative = in the past). */
-function past(name: string, client: string, role: string, startOffset: number, endOffset: number, summary: string) {
-  return { name, client, role, start: fromToday(startOffset), end: fromToday(endOffset), summary };
+function past(
+  name: string,
+  client: string,
+  role: string,
+  startOffset: number,
+  endOffset: number,
+  summary: string,
+  skills: string[] = [],
+) {
+  return { name, client, role, start: fromToday(startOffset), end: fromToday(endOffset), summary, skills };
 }
 
 export const consultants: Consultant[] = [
@@ -118,13 +126,15 @@ export const consultants: Consultant[] = [
       ['Accessibility', 2],
       ['Design leadership', 3],
     ]),
+    about:
+      "I've been a service designer for twelve years, mostly in healthcare and public services. I'm happiest when I can spend real time with the people who use and run a service.\n\nI like leading small design teams and coaching juniors. Happy to travel within Finland; I prefer not to fly every week.",
     goals: {
       skillsToGrow: ['Design leadership', 'Business design'],
       preferredNextProject: 'A public sector service where I can lead the design team.',
     },
     pastProjects: [
-      past('Hospital discharge service', 'Lumo Health', 'Lead service designer', -650, -430, 'Redesigned the discharge journey with nurses and patients.'),
-      past('Digital library services', 'City Library Network', 'Service designer', -420, -130, 'Designed the new loan and reservation flow across branches.'),
+      past('Hospital discharge service', 'Lumo Health', 'Lead service designer', -650, -430, 'Redesigned the discharge journey with nurses and patients.', ['Service design', 'User research', 'Workshop facilitation']),
+      past('Digital library services', 'City Library Network', 'Service designer', -420, -130, 'Designed the new loan and reservation flow across branches.', ['Service design', 'Prototyping', 'Accessibility']),
     ],
   },
   {
@@ -144,13 +154,15 @@ export const consultants: Consultant[] = [
       ['Design systems', 3],
       ['Accessibility', 3],
     ]),
+    about:
+      "Interaction designer turned UX lead. Before consulting I worked in-house at a mobility start-up, so I'm used to shipping fast and testing with real users every week.\n\nI care a lot about accessibility and like working closely with developers.",
     goals: {
       skillsToGrow: ['Service design', 'Workshop facilitation'],
       preferredNextProject: 'Healthcare or mobility, ideally with direct access to end users.',
     },
     pastProjects: [
-      past('Car sharing app', 'Mobilo', 'Senior UX designer', -620, -340, 'Redesigned booking and unlocking; drop-off fell by a third.'),
-      past('E-commerce checkout', 'Nordlicht Home', 'UX designer', -330, -70, 'Simplified checkout and led weekly usability tests.'),
+      past('Car sharing app', 'Mobilo', 'Senior UX designer', -620, -340, 'Redesigned booking and unlocking; drop-off fell by a third.', ['UX design', 'Interaction design', 'Usability testing']),
+      past('E-commerce checkout', 'Nordlicht Home', 'UX designer', -330, -70, 'Simplified checkout and led weekly usability tests.', ['UX design', 'Usability testing', 'Figma']),
     ],
   },
   {
@@ -175,7 +187,7 @@ export const consultants: Consultant[] = [
       preferredNextProject: 'A design system that ships as code, working closely with developers.',
     },
     pastProjects: [
-      past('Brand refresh for web and app', 'Saga Media', 'Visual designer', -300, -40, 'Created the new visual language and component library.'),
+      past('Brand refresh for web and app', 'Saga Media', 'Visual designer', -300, -40, 'Created the new visual language and component library.', ['Visual design', 'UI design', 'Design systems', 'Motion design']),
     ],
   },
   {
@@ -200,8 +212,8 @@ export const consultants: Consultant[] = [
       preferredNextProject: 'A project with lots of customer contact, where I can facilitate workshops.',
     },
     pastProjects: [
-      past('Customer self-service portal', 'Helio Energy', 'Service designer', -200, -3, 'Ran discovery interviews and designed the move-in / move-out service.'),
-      past('Student services', 'Tampere Polytechnic', 'Junior service designer', -480, -210, 'Prototyped a new student support chat with the support team.'),
+      past('Customer self-service portal', 'Helio Energy', 'Service designer', -200, -3, 'Ran discovery interviews and designed the move-in / move-out service.', ['Service design', 'User research', 'Content design']),
+      past('Student services', 'Tampere Polytechnic', 'Junior service designer', -480, -210, 'Prototyped a new student support chat with the support team.', ['Service design', 'Workshop facilitation', 'Prototyping']),
     ],
   },
   {
@@ -220,12 +232,14 @@ export const consultants: Consultant[] = [
       ['Figma', 3],
       ['Data visualisation', 2],
     ]),
+    about:
+      "I moved from graphic design into UX five years ago. I enjoy turning messy flows into something simple and testing ideas early with paper prototypes.\n\nI'd like to work more with research and less on pixel polish.",
     goals: {
       skillsToGrow: ['Data visualisation', 'User research'],
       preferredNextProject: 'One project at a time, please. Something with dashboards or data.',
     },
     pastProjects: [
-      past('Ticket machine UI', 'Riverside Transit', 'UX designer', -280, -50, 'Designed the touch UI for new ticket machines.'),
+      past('Ticket machine UI', 'Riverside Transit', 'UX designer', -280, -50, 'Designed the touch UI for new ticket machines.', ['Interaction design', 'Prototyping', 'Figma']),
     ],
   },
   {
@@ -249,7 +263,7 @@ export const consultants: Consultant[] = [
       preferredNextProject: 'A team with a senior designer I can learn from.',
     },
     pastProjects: [
-      past('Internal tools design', 'Futura Group', 'Design trainee', -260, -95, 'Designed screens for an internal HR tool.'),
+      past('Internal tools design', 'Futura Group', 'Design trainee', -260, -95, 'Designed screens for an internal HR tool.', ['UX design', 'UI design', 'Usability testing']),
     ],
   },
   {
@@ -274,8 +288,8 @@ export const consultants: Consultant[] = [
       preferredNextProject: 'Early-stage product work: from idea to first release.',
     },
     pastProjects: [
-      past('Energy usage insights', 'Helio Energy', 'Lead product designer', -700, -410, 'Took the energy insights feature from concept to launch.'),
-      past('Smart home app', 'Kotiva', 'Product designer', -400, -110, 'Shaped the MVP and ran concept tests with early users.'),
+      past('Energy usage insights', 'Helio Energy', 'Lead product designer', -700, -410, 'Took the energy insights feature from concept to launch.', ['Product design', 'Product strategy', 'Prototyping']),
+      past('Smart home app', 'Kotiva', 'Product designer', -400, -110, 'Shaped the MVP and ran concept tests with early users.', ['Product design', 'UX design', 'Figma']),
     ],
   },
 
@@ -297,13 +311,15 @@ export const consultants: Consultant[] = [
       ['AWS', 3],
       ['GraphQL', 3],
     ]),
+    about:
+      "Full-stack developer with a frontend heart: React and TypeScript for about ten years, plus enough Node and cloud to own a feature end to end.\n\nI like long projects where I can mentor others and help shape the architecture.",
     goals: {
       skillsToGrow: ['Technical leadership', 'Rust'],
       preferredNextProject: 'Tech lead role in a new product team.',
     },
     pastProjects: [
-      past('Field service app', 'Northwind Logistics', 'Senior developer', -760, -570, 'Built the offline-first app for field technicians.'),
-      past('Online grocery store', 'Polar Retail', 'Full-stack developer', -560, -210, 'Built the product search and checkout.'),
+      past('Field service app', 'Northwind Logistics', 'Senior developer', -760, -570, 'Built the offline-first app for field technicians.', ['TypeScript', 'React', 'Node.js', 'PostgreSQL']),
+      past('Online grocery store', 'Polar Retail', 'Full-stack developer', -560, -210, 'Built the product search and checkout.', ['React', 'GraphQL', 'AWS']),
     ],
   },
   {
@@ -323,12 +339,14 @@ export const consultants: Consultant[] = [
       ['AWS', 3],
       ['Event-driven architecture', 4],
     ]),
+    about:
+      "Backend developer focused on JVM services and event-driven systems, mostly in logistics and finance. I enjoy untangling legacy systems step by step rather than big rewrites.\n\nI'm based in London and happy to work remotely with occasional client visits.",
     goals: {
       skillsToGrow: ['Go', 'Data engineering'],
       preferredNextProject: 'Large-scale backend systems, ideally in logistics or energy.',
     },
     pastProjects: [
-      past('Payments platform', 'Aurora Bank', 'Senior backend developer', -520, -160, 'Designed the event pipeline for real-time card payments.'),
+      past('Payments platform', 'Aurora Bank', 'Senior backend developer', -520, -160, 'Designed the event pipeline for real-time card payments.', ['Kotlin', 'Event-driven architecture', 'Kubernetes', 'PostgreSQL']),
     ],
   },
   {
@@ -352,7 +370,7 @@ export const consultants: Consultant[] = [
       preferredNextProject: 'A frontend-heavy project where accessibility matters.',
     },
     pastProjects: [
-      past('Public service website', 'Swedish Housing Agency', 'Frontend developer', -330, -60, 'Built an accessible website that meets WCAG 2.2 AA.'),
+      past('Public service website', 'Swedish Housing Agency', 'Frontend developer', -330, -60, 'Built an accessible website that meets WCAG 2.2 AA.', ['Next.js', 'Accessibility', 'CSS']),
     ],
   },
   {
@@ -376,7 +394,7 @@ export const consultants: Consultant[] = [
       preferredNextProject: 'Back from parental leave in the summer: a native mobile project.',
     },
     pastProjects: [
-      past('Fitness tracking app', 'Pulse Sports', 'Mobile developer', -480, -130, 'Built workout tracking for iOS and Android.'),
+      past('Fitness tracking app', 'Pulse Sports', 'Mobile developer', -480, -130, 'Built workout tracking for iOS and Android.', ['Swift', 'Kotlin', 'CI/CD']),
     ],
   },
   {
@@ -399,7 +417,7 @@ export const consultants: Consultant[] = [
       preferredNextProject: 'Pairing with experienced developers on a full-stack team.',
     },
     pastProjects: [
-      past('Company website', 'Kide Insurance', 'Developer trainee', -240, -70, 'Built content pages and the quote calculator.'),
+      past('Company website', 'Kide Insurance', 'Developer trainee', -240, -70, 'Built content pages and the quote calculator.', ['React', 'CSS', 'Testing']),
     ],
   },
   {
@@ -419,13 +437,15 @@ export const consultants: Consultant[] = [
       ['CI/CD', 4],
       ['Security', 3],
     ]),
+    about:
+      "Cloud engineer with a background in operations. I set up platforms, CI/CD and infrastructure as code so product teams can ship safely on their own.\n\nI enjoy teaching teams Terraform and good on-call habits.",
     goals: {
       skillsToGrow: ['Platform engineering', 'FinOps'],
       preferredNextProject: 'Building an internal developer platform.',
     },
     pastProjects: [
-      past('Cloud migration', 'Riverside Transit', 'Cloud architect', -300, -90, 'Moved 40 services from on-premise to AWS.'),
-      past('Kubernetes platform', 'Bayern Mobil', 'DevOps engineer', -500, -100, 'Set up the shared Kubernetes platform for 15 teams.'),
+      past('Cloud migration', 'Riverside Transit', 'Cloud architect', -300, -90, 'Moved 40 services from on-premise to AWS.', ['AWS', 'Terraform', 'Security']),
+      past('Kubernetes platform', 'Bayern Mobil', 'DevOps engineer', -500, -100, 'Set up the shared Kubernetes platform for 15 teams.', ['Kubernetes', 'Azure', 'CI/CD']),
     ],
   },
   {
@@ -449,8 +469,8 @@ export const consultants: Consultant[] = [
       preferredNextProject: 'Integrations-heavy backend work.',
     },
     pastProjects: [
-      past('Policy admin integrations', 'Kide Insurance', 'Backend developer', -760, -380, 'Built integrations to the policy system.'),
-      past('Booking API', 'Lakeside Hotels', 'Backend developer', -360, -40, 'Built the booking API used by three hotel chains.'),
+      past('Policy admin integrations', 'Kide Insurance', 'Backend developer', -760, -380, 'Built integrations to the policy system.', ['Python', 'PostgreSQL', 'Docker']),
+      past('Booking API', 'Lakeside Hotels', 'Backend developer', -360, -40, 'Built the booking API used by three hotel chains.', ['Node.js', 'GraphQL', 'PostgreSQL']),
     ],
   },
   {
@@ -474,7 +494,7 @@ export const consultants: Consultant[] = [
       preferredNextProject: 'A product team that ships often.',
     },
     pastProjects: [
-      past('Volunteer platform', 'Helping Hands Charity', 'Junior developer', -220, -70, 'Built sign-up and shift booking for volunteers.'),
+      past('Volunteer platform', 'Helping Hands Charity', 'Junior developer', -220, -70, 'Built sign-up and shift booking for volunteers.', ['TypeScript', 'React', 'Node.js', 'Testing']),
     ],
   },
 
@@ -500,8 +520,8 @@ export const consultants: Consultant[] = [
       preferredNextProject: 'Forecasting or optimisation for a retail or energy client.',
     },
     pastProjects: [
-      past('Route optimisation', 'Northwind Logistics', 'Lead data scientist', -760, -490, 'Cut delivery distance by 8% with a route optimisation model.'),
-      past('Demand forecasting', 'Helio Energy', 'Data scientist', -480, -120, 'Hourly demand forecast model now used in production.'),
+      past('Route optimisation', 'Northwind Logistics', 'Lead data scientist', -760, -490, 'Cut delivery distance by 8% with a route optimisation model.', ['Machine learning', 'Python', 'Statistics']),
+      past('Demand forecasting', 'Helio Energy', 'Data scientist', -480, -120, 'Hourly demand forecast model now used in production.', ['Machine learning', 'Databricks', 'SQL']),
     ],
   },
   {
@@ -521,12 +541,14 @@ export const consultants: Consultant[] = [
       ['Snowflake', 3],
       ['dbt', 3],
     ]),
+    about:
+      "Data engineer who started out as an analyst, so I like staying close to the people who actually use the data. Most of my work is Spark and Python pipelines on cloud data platforms.\n\nI'd like a project with more machine learning in production next.",
     goals: {
       skillsToGrow: ['Data mesh', 'Streaming'],
       preferredNextProject: 'Setting up a modern data platform from scratch.',
     },
     pastProjects: [
-      past('Customer data platform', 'Saga Media', 'Lead data engineer', -420, -50, 'Built the customer data platform on Snowflake and dbt.'),
+      past('Customer data platform', 'Saga Media', 'Lead data engineer', -420, -50, 'Built the customer data platform on Snowflake and dbt.', ['Spark', 'Airflow', 'Snowflake']),
     ],
   },
   {
@@ -550,7 +572,7 @@ export const consultants: Consultant[] = [
       preferredNextProject: 'A project with a senior data engineer to learn from.',
     },
     pastProjects: [
-      past('Finance reporting', 'Polar Retail', 'Data engineer', -330, -70, 'Built the dbt models for monthly finance reporting.'),
+      past('Finance reporting', 'Polar Retail', 'Data engineer', -330, -70, 'Built the dbt models for monthly finance reporting.', ['dbt', 'SQL', 'Azure']),
     ],
   },
   {
@@ -569,12 +591,14 @@ export const consultants: Consultant[] = [
       ['Data visualisation', 3],
       ['Python', 2],
     ]),
+    about:
+      "Analytics engineer working mostly with dbt and SQL. I like building clean data models that business teams can trust and use without asking me every time.\n\nI work part-time on Fridays.",
     goals: {
       skillsToGrow: ['Python', 'Statistics'],
       preferredNextProject: 'Turning messy data into dashboards people actually use.',
     },
     pastProjects: [
-      past('Sales reporting', 'Nordlicht Home', 'Analytics engineer', -300, -30, 'Replaced 30 spreadsheets with one Power BI report.'),
+      past('Sales reporting', 'Nordlicht Home', 'Analytics engineer', -300, -30, 'Replaced 30 spreadsheets with one Power BI report.', ['dbt', 'Power BI', 'Data visualisation']),
     ],
   },
   {
@@ -598,7 +622,7 @@ export const consultants: Consultant[] = [
       preferredNextProject: 'Analytics work with a clear business question.',
     },
     pastProjects: [
-      past('Marketing analytics', 'Nordlicht Home', 'Junior data analyst', -250, -40, 'Analysed campaign results for the marketing team.'),
+      past('Marketing analytics', 'Nordlicht Home', 'Junior data analyst', -250, -40, 'Analysed campaign results for the marketing team.', ['SQL', 'Statistics', 'Power BI']),
     ],
   },
 ];

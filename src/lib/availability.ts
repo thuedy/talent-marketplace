@@ -178,3 +178,134 @@ export function compareAvailability(aId: string, bId: string, fromDay: number): 
   if (!a || !b) return (a ? 0 : 1) - (b ? 0 : 1);
   return a.day - b.day || b.pct - a.pct;
 }
+
+/* ---------- Profile header: two short lines ---------- */
+
+export interface AvailabilityHeadline {
+  tone: AvailabilityTone;
+  main: string; // e.g. "100% free until 30 Dec"
+  secondary?: string; // e.g. "50% tentatively booked 31 Dec – 30 Mar"
+}
+
+type DayState =
+  | { kind: 'free'; pct: number; booked: number; tentative: number } // pct 0 = fully booked
+  | { kind: 'over'; booked: number; tentative: number }
+  | { kind: 'absent'; type: string };
+
+interface StateRun {
+  state: DayState;
+  from: number;
+  to: number; // inclusive
+}
+
+/** Absences shorter than this don't end a period (same idea as the filters). */
+const SHORT_ABSENCE_DAYS = 14;
+
+function sameState(a: DayState, b: DayState): boolean {
+  if (a.kind !== b.kind) return false;
+  // Tentative counts as booked, so the period only changes when the free % does.
+  if (a.kind === 'free' && b.kind === 'free') return a.pct === b.pct;
+  if (a.kind === 'absent' && b.kind === 'absent') return a.type === b.type;
+  return true; // overbooked stays one period even if the % changes
+}
+
+/** Stretches of days with the same availability; short absences take on the state around them. */
+function stateRuns(load: DailyLoad): StateRun[] {
+  const raw: StateRun[] = [];
+  for (let d = 0; d < HORIZON_DAYS; d++) {
+    const ab = load.absence[d];
+    const booked = load.booked[d];
+    const tentative = load.tentative[d];
+    const state: DayState = ab
+      ? { kind: 'absent', type: ab.type }
+      : booked > 100
+        ? { kind: 'over', booked, tentative }
+        : { kind: 'free', pct: 100 - booked, booked, tentative };
+    const last = raw[raw.length - 1];
+    if (last && sameState(last.state, state)) last.to = d;
+    else raw.push({ state, from: d, to: d });
+  }
+  // Fold short absences into the period before them (or after, at the very start).
+  const runs: StateRun[] = [];
+  raw.forEach((r, i) => {
+    const short = r.state.kind === 'absent' && r.to - r.from + 1 < SHORT_ABSENCE_DAYS;
+    const prev = runs[runs.length - 1];
+    if (short && prev) prev.to = r.to;
+    else if (short && raw[i + 1]) raw[i + 1].from = r.from;
+    else if (prev && sameState(prev.state, r.state)) prev.to = r.to;
+    else runs.push({ ...r });
+  });
+  return runs;
+}
+
+const dateOf = (day: number) => formatShort(dateAtOffset(day));
+const isLast = (r: StateRun) => r.to >= HORIZON_DAYS - 1;
+
+/** "50% tentatively booked 31 Dec – 30 Mar", "100% booked from 3 Feb (40% tentative)" */
+function bookingText(r: StateRun & { state: { booked: number; tentative: number } }): string {
+  const { booked, tentative } = r.state;
+  const when = isLast(r) ? `from ${dateOf(r.from)}` : `${dateOf(r.from)} – ${dateOf(r.to)}`;
+  if (tentative === booked) return `${booked}% tentatively booked ${when}`;
+  return `${booked}% booked ${when}${tentative ? ` (${tentative}% tentative)` : ''}`;
+}
+
+/** "100% tentative from 19 Feb" if part of a booked period is only tentative. */
+function tentativeIn(r: StateRun, load: DailyLoad): string | undefined {
+  for (let d = r.from; d <= r.to; d++) {
+    const t = load.tentative[d];
+    if (t > 0) return d === 0 ? `${t}% of it tentative` : `${t}% tentative from ${dateOf(d)}`;
+  }
+  return undefined;
+}
+
+/** What changes after the first period, in a few words. */
+function nextText(current: StateRun, runs: StateRun[], load: DailyLoad): string | undefined {
+  const next = runs[runs.indexOf(current) + 1];
+  if (!next) return undefined;
+  const c = current.state;
+  const n = next.state;
+
+  if (c.kind !== 'free' || c.pct === 0) {
+    // Busy, overbooked or away now: a long absence next, or when there's free time again.
+    if (n.kind === 'absent') return `${n.type} from ${dateOf(next.from)}`;
+    const free = runs.find((r) => r.from > current.to && r.state.kind === 'free' && r.state.pct > 0);
+    const freeText = free && free.state.kind === 'free' ? `${free.state.pct}% free from ${dateOf(free.from)}` : undefined;
+    const tentative = c.kind === 'absent' ? undefined : tentativeIn(current, load);
+    return [tentative, freeText].filter(Boolean).join(' · ') || undefined;
+  }
+  if (n.kind === 'absent') return `${n.type} from ${dateOf(next.from)}`;
+  if (n.kind === 'over') return `Overbooked from ${dateOf(next.from)}`;
+  if (n.pct > c.pct) return `${n.pct}% free from ${dateOf(next.from)}`;
+  if (n.pct === 0 && n.tentative === 0) return `Fully booked from ${dateOf(next.from)}`;
+  return bookingText(next as StateRun & { state: { booked: number; tentative: number } });
+}
+
+/**
+ * Two short lines for the profile header, e.g.
+ * "100% free until 30 Dec" + "50% tentatively booked 31 Dec – 30 Mar",
+ * "Fully booked until 14 Mar" + "60% free from 15 Mar".
+ */
+export function availabilityHeadline(consultantId: string): AvailabilityHeadline {
+  const load = dailyLoad(consultantId);
+  const runs = stateRuns(load);
+  const first = runs[0];
+  const s = first.state;
+  const until = isLast(first) ? null : dateOf(first.to);
+  const secondary = nextText(first, runs, load);
+
+  if (s.kind === 'absent') {
+    return { tone: 'busy', main: until ? `${s.type} until ${until}` : `${s.type} for 6 months`, secondary };
+  }
+  if (s.kind === 'over') {
+    const peak = Math.max(...load.booked.slice(first.from, first.to + 1));
+    return { tone: 'over', main: `Overbooked (${peak}%)${until ? ` until ${until}` : ''}`, secondary };
+  }
+  if (s.pct === 0) {
+    return { tone: 'busy', main: until ? `Fully booked until ${until}` : 'Fully booked for 6 months', secondary };
+  }
+  return {
+    tone: s.pct >= 50 ? 'good' : 'partial',
+    main: until ? `${s.pct}% free until ${until}` : `${s.pct}% free for the next 6 months`,
+    secondary,
+  };
+}

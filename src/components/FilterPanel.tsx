@@ -1,7 +1,7 @@
-import { useId } from 'react';
-import { PRACTICES, SENIORITIES, LEVEL_LABELS, type SkillLevel } from '../data/types';
+import { useEffect, useId, useRef, useState } from 'react';
+import { LEVEL_DESCRIPTIONS, LEVEL_LABELS, PRACTICES, SENIORITIES, type SkillLevel } from '../data/types';
 import { TODAY, HORIZON_END, addDays, toISO } from '../lib/dates';
-import { DEFAULT_FILTERS, activeFilterCount, type Filters } from '../lib/filters';
+import { DEFAULT_FILTERS, activeFilterCount, type Filters, type SkillFilter } from '../lib/filters';
 
 interface Props {
   filters: Filters;
@@ -50,6 +50,109 @@ function TagPicker({
         </div>
       )}
     </>
+  );
+}
+
+const LEVELS: SkillLevel[] = [1, 2, 3, 4];
+
+/** "Working+", "Expert", or "" for any level. */
+function levelShort(level: number): string {
+  if (!level) return '';
+  return level === 4 ? LEVEL_LABELS[4] : `${LEVEL_LABELS[level as SkillLevel]}+`;
+}
+
+/** A selected skill. Click it to pick a minimum level in a small popover; × removes it. */
+function SkillChip({
+  skill,
+  onLevel,
+  onRemove,
+}: {
+  skill: SkillFilter;
+  onLevel: (level: number) => void;
+  onRemove: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLSpanElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const popId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    // Focus the current choice so arrow keys / Tab start from there.
+    wrapRef.current?.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus();
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  const choose = (level: number) => {
+    onLevel(level);
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
+
+  const onListKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const items = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('button'));
+    const i = items.indexOf(document.activeElement as HTMLButtonElement);
+    items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus();
+  };
+
+  const short = levelShort(skill.minLevel);
+  return (
+    <span className={`removable-tag skill-chip${open ? ' open' : ''}`} ref={wrapRef}>
+      <button
+        ref={triggerRef}
+        className="skill-chip-trigger"
+        aria-haspopup="true"
+        aria-expanded={open}
+        aria-controls={open ? popId : undefined}
+        aria-label={`${skill.name}, ${short ? `minimum level ${short}` : 'any level'}. Change level`}
+        onClick={() => setOpen(!open)}
+      >
+        {skill.name}
+        {short && <span className="skill-chip-level"> · {short}</span>}
+        <span className="skill-chip-caret" aria-hidden="true" />
+      </button>
+      <button aria-label={`Remove ${skill.name}`} onClick={onRemove}>
+        ×
+      </button>
+      {open && (
+        <div className="level-popover" id={popId} role="radiogroup" aria-label={`Minimum level for ${skill.name}`} onKeyDown={onListKey}>
+          <p className="level-popover-title">Minimum level</p>
+          {[0, ...LEVELS].map((l) => (
+            <button
+              key={l}
+              role="radio"
+              aria-checked={skill.minLevel === l}
+              className={skill.minLevel === l ? 'on' : ''}
+              onClick={() => choose(l)}
+            >
+              <span className="level-popover-check" aria-hidden="true">
+                {skill.minLevel === l ? '✓' : ''}
+              </span>
+              <span>
+                <strong>{l ? `${l} ${levelShort(l)}` : 'Any level'}</strong>
+                <span className="muted">{l ? LEVEL_DESCRIPTIONS[l as SkillLevel] : 'Has the skill at all'}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+    </span>
   );
 }
 
@@ -136,30 +239,33 @@ export function FilterPanel({ filters, skillOptions, locationOptions, languageOp
 
       <fieldset className="filter-group">
         <legend>Skills</legend>
-        <TagPicker
-          label="Add a skill"
-          placeholder="Add a skill…"
-          options={skillOptions}
-          selected={filters.skills}
-          onChange={(skills) => set({ skills })}
-        />
-        <label className="field-label" htmlFor={`${id}-level`}>
-          Minimum level
-        </label>
         <select
-          id={`${id}-level`}
-          value={filters.minLevel}
-          disabled={filters.skills.length === 0}
-          onChange={(e) => set({ minLevel: Number(e.target.value) })}
+          aria-label="Add a skill"
+          value=""
+          onChange={(e) => e.target.value && set({ skills: [...filters.skills, { name: e.target.value, minLevel: 0 }] })}
         >
-          <option value={0}>Any level</option>
-          {([2, 3, 4] as SkillLevel[]).map((l) => (
-            <option key={l} value={l}>
-              {LEVEL_LABELS[l]} ({l}){l < 4 ? ' or higher' : ''}
-            </option>
-          ))}
+          <option value="">Add a skill…</option>
+          {skillOptions
+            .filter((o) => !filters.skills.some((s) => s.name === o))
+            .map((o) => (
+              <option key={o} value={o}>
+                {o}
+              </option>
+            ))}
         </select>
-        {filters.skills.length === 0 && <p className="hint">Pick a skill first.</p>}
+        {filters.skills.length > 0 && (
+          <div className="selected-tags">
+            {filters.skills.map((sk) => (
+              <SkillChip
+                key={sk.name}
+                skill={sk}
+                onLevel={(minLevel) => set({ skills: filters.skills.map((x) => (x.name === sk.name ? { ...x, minLevel } : x)) })}
+                onRemove={() => set({ skills: filters.skills.filter((x) => x.name !== sk.name) })}
+              />
+            ))}
+          </div>
+        )}
+        {filters.skills.length > 0 && <p className="hint">Click a skill to set its minimum level.</p>}
       </fieldset>
 
       <fieldset className="filter-group">

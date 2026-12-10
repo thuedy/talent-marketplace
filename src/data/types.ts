@@ -42,6 +42,7 @@ export interface PastProject {
   start: string; // ISO date
   end: string; // ISO date
   summary: string;
+  skills?: string[]; // skills used on the project
 }
 
 export interface Consultant {
@@ -53,6 +54,8 @@ export interface Consultant {
   location: string;
   languages: string[];
   skills: Skill[];
+  /** Free text in the consultant's own words: background, experience, preferences. */
+  about?: string;
   goals: DevelopmentGoals;
   pastProjects: PastProject[];
   lastUpdated: string; // ISO date the profile was last updated
