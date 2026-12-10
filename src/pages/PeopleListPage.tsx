@@ -28,6 +28,7 @@ export function PeopleListPage() {
     [consultants],
   );
   const results = useMemo(() => applyFilters(consultants, filters), [consultants, filters]);
+  const skillNames = filters.skills.map((s) => s.name);
 
   const fromLabel = filters.from === toISO(TODAY) ? 'today' : formatShort(filters.from);
 
@@ -97,14 +98,14 @@ export function PeopleListPage() {
           {results.length > 0 && filters.view === 'timeline' ? (
             <PeopleTimeline
               consultants={results}
-              highlightSkills={filters.skills}
+              highlightSkills={skillNames}
               from={filters.from}
               showWindow={filters.minFree > 0 || filters.from !== toISO(TODAY)}
             />
           ) : results.length > 0 ? (
             <div className="card-grid">
               {results.map((c) => (
-                <PersonCard key={c.id} consultant={c} highlightSkills={filters.skills} />
+                <PersonCard key={c.id} consultant={c} highlightSkills={skillNames} />
               ))}
             </div>
           ) : (
