@@ -80,3 +80,9 @@ export interface Reply {
   suggestions: string[];
   context: ChatContext;
 }
+
+export interface Exchange {
+  id: number;
+  question: string;
+  reply?: Reply; // missing while the answer is on its way
+}

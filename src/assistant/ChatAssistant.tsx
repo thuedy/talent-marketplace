@@ -25,14 +25,14 @@ function CloseIcon() {
 }
 
 function ChatPanel({ chat, onClose }: { chat: ReturnType<typeof useChat>; onClose: () => void }) {
-  const { exchanges, send, choose, startNew } = chat;
+  const { exchanges, waiting, send, choose, startNew } = chat;
   const [draft, setDraft] = useState('');
   const titleId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const latestRef = useRef<HTMLDivElement>(null);
 
-  const alternatives = exchanges.at(-1)?.reply.alternatives ?? [];
-  const suggestions = exchanges.length ? exchanges[exchanges.length - 1].reply.suggestions : STARTER_QUESTIONS;
+  const alternatives = exchanges.at(-1)?.reply?.alternatives ?? [];
+  const suggestions = exchanges.length ? (exchanges.at(-1)?.reply?.suggestions ?? []) : STARTER_QUESTIONS;
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -43,7 +43,7 @@ function ChatPanel({ chat, onClose }: { chat: ReturnType<typeof useChat>; onClos
   }, [exchanges.length]);
 
   const submit = (question: string) => {
-    if (!question.trim()) return;
+    if (waiting || !question.trim()) return;
     send(question.trim());
     setDraft('');
     inputRef.current?.focus();
@@ -88,7 +88,7 @@ function ChatPanel({ chat, onClose }: { chat: ReturnType<typeof useChat>; onClos
         {exchanges.map((x) => (
           <div key={x.id} className="chat-exchange" ref={x.id === exchanges.length - 1 ? latestRef : undefined}>
             <p className="chat-question">{x.question}</p>
-            <ChatReply reply={x.reply} />
+            {x.reply ? <ChatReply reply={x.reply} /> : <p className="muted chat-waiting">Thinking…</p>}
           </div>
         ))}
         {suggestions.length + alternatives.length > 0 && (
@@ -115,7 +115,7 @@ function ChatPanel({ chat, onClose }: { chat: ReturnType<typeof useChat>; onClos
           placeholder="What do you need help with?"
           aria-label="Your question"
         />
-        <button className="btn btn-primary" disabled={!draft.trim()}>
+        <button className="btn btn-primary" disabled={waiting || !draft.trim()}>
           Ask
         </button>
       </form>
