@@ -156,6 +156,14 @@ function SkillChip({
   );
 }
 
+const FREE_SHARES = [20, 50, 80];
+
+/** Links can carry other values (e.g. 60%), so the current one is always in the list. */
+function freeShareOptions(current: number): number[] {
+  const isExtra = current > 0 && current < 100 && !FREE_SHARES.includes(current);
+  return isExtra ? [...FREE_SHARES, current].sort((a, b) => a - b) : FREE_SHARES;
+}
+
 export function FilterPanel({ filters, skillOptions, locationOptions, languageOptions, onChange }: Props) {
   const id = useId();
   const set = (patch: Partial<Filters>) => onChange({ ...filters, ...patch });
@@ -275,9 +283,11 @@ export function FilterPanel({ filters, skillOptions, locationOptions, languageOp
         </label>
         <select id={`${id}-free`} value={filters.minFree} onChange={(e) => set({ minFree: Number(e.target.value) })}>
           <option value={0}>Any</option>
-          <option value={20}>20%</option>
-          <option value={50}>50%</option>
-          <option value={80}>80%</option>
+          {freeShareOptions(filters.minFree).map((pct) => (
+            <option key={pct} value={pct}>
+              {pct}%
+            </option>
+          ))}
           <option value={100}>100% (full time)</option>
         </select>
         <label className="field-label" htmlFor={`${id}-from`}>
