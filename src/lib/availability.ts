@@ -160,12 +160,30 @@ export function availabilitySummary(consultantId: string): AvailabilitySummary {
   };
 }
 
+export const AVAILABILITY_WINDOW_DAYS = 28;
+
+/** Lowest free % over the 4 weeks starting at `fromDay`. */
+export function freeShare(consultantId: string, fromDay: number): number {
+  const start = Math.min(Math.max(0, fromDay), HORIZON_DAYS - 1);
+  return minFree(dailyLoad(consultantId), start, AVAILABILITY_WINDOW_DAYS);
+}
+
+/** The same, as if every tentative booking fell through. */
+export function freeShareIfConfirmedOnly(consultantId: string, fromDay: number): number {
+  const load = dailyLoad(consultantId);
+  const confirmed = { ...load, booked: load.booked.map((b, day) => b - load.tentative[day]) };
+  const start = Math.min(Math.max(0, fromDay), HORIZON_DAYS - 1);
+  return minFree(confirmed, start, AVAILABILITY_WINDOW_DAYS);
+}
+
 /** True if the person is at least `minFreePct` free on every day of the 4 weeks starting at `fromDay`. */
 export function matchesAvailability(consultantId: string, minFreePct: number, fromDay: number): boolean {
-  if (minFreePct <= 0) return true;
-  const load = dailyLoad(consultantId);
-  const start = Math.min(Math.max(0, fromDay), HORIZON_DAYS - 1);
-  return minFree(load, start, 28) >= minFreePct;
+  return minFreePct <= 0 || freeShare(consultantId, fromDay) >= minFreePct;
+}
+
+/** First stretch of at least 2 weeks with free time, on or after `fromDay`. Null = fully booked. */
+export function nextFreeSlot(consultantId: string, fromDay: number): FreeSlot | null {
+  return firstFreeSlot(dailyLoad(consultantId), fromDay);
 }
 
 /**

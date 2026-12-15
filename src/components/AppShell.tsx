@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Link, Outlet, useLocation } from 'react-router-dom';
+import { ChatAssistant } from '../assistant/ChatAssistant';
 import { ME_ID } from '../data/mock';
 import { useProfiles } from '../store/ProfileStore';
 
@@ -47,6 +48,7 @@ export function AppShell() {
       <main className="main">
         <Outlet />
       </main>
+      <ChatAssistant />
     </div>
   );
 }
