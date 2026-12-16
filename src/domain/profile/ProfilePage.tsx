@@ -118,9 +118,9 @@ export function ProfilePage() {
         <AvailabilityTimeline consultantId={consultant.id} />
       </Card>
 
-      <div className="profile-grid">
-        <SkillsAndExperienceCard consultant={consultant} isMe={isMe} listSearch={state.listSearch} />
+      <div className="profile-stack">
         <GrowthCard goals={consultant.goals} />
+        <SkillsAndExperienceCard consultant={consultant} isMe={isMe} listSearch={state.listSearch} />
       </div>
     </div>
   );
