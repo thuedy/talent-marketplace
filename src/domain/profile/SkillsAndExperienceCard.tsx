@@ -1,5 +1,7 @@
+import { Link } from 'react-router-dom';
 import { Card } from '../../shared/components/Card';
 import { formatMonthYear } from '../../shared/lib/dates';
+import { guidedSkillsPath } from '../skill-assessment/guidedSkillsPath';
 import { LevelMeter } from '../talent/LevelMeter';
 import { SkillTag } from '../talent/SkillTag';
 import { LEVEL_LABELS } from '../talent/skillLevels';
@@ -8,9 +10,11 @@ import { byEndDateNewestFirst, byLevelThenName } from './profileOrder';
 
 interface SkillsAndExperienceCardProps {
   consultant: Consultant;
+  isMe: boolean;
+  listSearch?: string;
 }
 
-export function SkillsAndExperienceCard({ consultant }: SkillsAndExperienceCardProps) {
+export function SkillsAndExperienceCard({ consultant, isMe, listSearch }: SkillsAndExperienceCardProps) {
   const skills = [...consultant.skills].sort(byLevelThenName);
   const pastProjects = [...consultant.pastProjects].sort(byEndDateNewestFirst);
   const growing = new Set(consultant.goals.skillsToGrow.map((s) => s.toLowerCase()));
@@ -18,7 +22,17 @@ export function SkillsAndExperienceCard({ consultant }: SkillsAndExperienceCardP
     <Card title="Skills & experience" className="card-primary">
       <div className="sub-heading-row">
         <h3 className="sub-heading">Skills</h3>
-        <span className="muted small">{skills.length} skills · levels 1–4</span>
+        <span className="muted small">
+          {skills.length} skills · levels 1–4
+          {isMe && (
+            <>
+              {' · '}
+              <Link to={guidedSkillsPath(consultant.id)} state={{ listSearch, from: 'profile' }}>
+                Add skills with guidance
+              </Link>
+            </>
+          )}
+        </span>
       </div>
       <ul className="skill-list">
         {skills.map((s) => (

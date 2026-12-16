@@ -29,7 +29,10 @@ the site to your team. Each answer is logged in the function logs with its cost,
    From "15 Jan" (or about 5 weeks from today) → open Maija Korhonen → check the availability timeline.
 2. **Consultant:** My profile (signed in as Aino Laine) → Edit profile → add a skill, change goals → Save.
    Changes last for the browser session; "Reset demo data" in the top bar undoes them.
-3. **Chat:** Ask (bottom right) → "Which senior designers are free in 6 weeks?" → "only in Helsinki" →
+3. **Guided skills (prototype):** My profile → "Add skills with guidance" (next to the skill count, or on
+   Edit profile) → pick suggested skills (from your projects, growth goals, your practice, related skills)
+   → answer four experience questions per skill and see the suggested level → Review → Add to profile.
+4. **Chat:** Ask (bottom right) → "Which senior designers are free in 6 weeks?" → "only in Helsinki" →
    open Maija Korhonen → "Who could replace them?"
 
 ## Chat assistant
@@ -65,6 +68,8 @@ The code is organised by domain (see [CLAUDE.md](CLAUDE.md) for the full layout)
   a free period). `AvailabilityTimeline.tsx` is the 6-month timeline.
 - `src/domain/people/filters.ts`: search, filters and sorting (kept in the URL).
 - `src/domain/profile/`: the profile page and the edit form (`profileDraft.ts` holds the editing rules).
+- `src/domain/skill-assessment/`: the guided skill check. The questions and level rules are in `skillAssessment.ts`,
+  the suggestions in `skillSuggestions.ts`.
 - `src/domain/talent/ProfileStore.tsx`: session-only profile edits.
 - `server/`: the helper that calls OpenRouter, and the instructions for the model (`systemPrompt.ts`).
 - `planning/PLAN.md`: milestones and epics.

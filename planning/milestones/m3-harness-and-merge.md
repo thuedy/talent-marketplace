@@ -17,7 +17,11 @@ final showcase.
 ## TM-E7: Guided experience for adding skills
 
 Suggest skills, ask a few experience questions per skill and propose a level the consultant can override.
-A prototype exists on the `guided-skills` branch.
+
+- [x] Prototype: suggestions, four questions per skill, suggested level with reasons, own override
+- [x] Unit tests for the level rules and the suggestions
+- [ ] Split `GuidedSkillsPage.tsx` into step components and a state hook, per the harness web rules
+- [ ] Test with consultants and tune the questions
 
 ## TM-E8: Merge with the other groups
 

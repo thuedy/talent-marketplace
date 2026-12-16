@@ -15,6 +15,7 @@ import { useSavedNotice } from './useSavedNotice';
 interface LocationState {
   listSearch?: string;
   saved?: boolean;
+  savedMessage?: string;
 }
 
 export function ProfilePage() {
@@ -22,7 +23,7 @@ export function ProfilePage() {
   const { getConsultant } = useProfiles();
   const location = useLocation();
   const state = (location.state ?? {}) as LocationState;
-  const showSaved = useSavedNotice(state);
+  const savedMessage = useSavedNotice(state);
   const consultant = getConsultant(id);
   const isMe = id === ME_ID;
 
@@ -47,9 +48,9 @@ export function ProfilePage() {
         ← Back to people
       </Link>
 
-      {showSaved && (
+      {savedMessage && (
         <div className="toast" role="status">
-          Your profile was updated.
+          {savedMessage}
         </div>
       )}
 
@@ -118,7 +119,7 @@ export function ProfilePage() {
       </Card>
 
       <div className="profile-grid">
-        <SkillsAndExperienceCard consultant={consultant} />
+        <SkillsAndExperienceCard consultant={consultant} isMe={isMe} listSearch={state.listSearch} />
         <GrowthCard goals={consultant.goals} />
       </div>
     </div>

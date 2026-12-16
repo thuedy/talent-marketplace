@@ -212,8 +212,8 @@ export const consultants: Consultant[] = [
       preferredNextProject: 'A project with lots of customer contact, where I can facilitate workshops.',
     },
     pastProjects: [
-      past('Customer self-service portal', 'Helio Energy', 'Service designer', -200, -3, 'Ran discovery interviews and designed the move-in / move-out service.', ['Service design', 'User research', 'Content design']),
-      past('Student services', 'Tampere Polytechnic', 'Junior service designer', -480, -210, 'Prototyped a new student support chat with the support team.', ['Service design', 'Workshop facilitation', 'Prototyping']),
+      past('Customer self-service portal', 'Helio Energy', 'Service designer', -200, -3, 'Ran discovery interviews and designed the move-in / move-out service.', ['Service design', 'User research', 'Content design', 'Accessibility']),
+      past('Student services', 'Tampere Polytechnic', 'Junior service designer', -480, -210, 'Prototyped a new student support chat with the support team.', ['Service design', 'Workshop facilitation', 'Prototyping', 'Usability testing']),
     ],
   },
   {

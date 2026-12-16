@@ -1,12 +1,14 @@
-import { LEVEL_LABELS, SKILL_LEVELS, levelTooltip } from '../talent/skillLevels';
-import type { SkillLevel } from '../talent/types';
+import { LEVEL_LABELS, SKILL_LEVELS, levelTooltip } from './skillLevels';
+import type { SkillLevel } from './types';
 
 interface LevelPickerProps {
-  value: SkillLevel;
+  /** Undefined while no level has been picked yet. */
+  value: SkillLevel | undefined;
   onChange: (level: SkillLevel) => void;
   label: string;
 }
 
+/** Segmented 1–4 picker with the level word, used on Edit profile and in the guided skill check. */
 export function LevelPicker({ value, onChange, label }: LevelPickerProps) {
   return (
     <div className="level-picker" role="radiogroup" aria-label={label}>
@@ -16,7 +18,7 @@ export function LevelPicker({ value, onChange, label }: LevelPickerProps) {
           key={l}
           role="radio"
           aria-checked={value === l}
-          className={value === l ? 'on' : value > l ? 'below' : ''}
+          className={value === l ? 'on' : value && value > l ? 'below' : ''}
           title={levelTooltip(l)}
           onClick={() => onChange(l)}
         >

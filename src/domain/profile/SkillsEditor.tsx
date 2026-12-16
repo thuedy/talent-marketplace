@@ -2,20 +2,25 @@ import { Card } from '../../shared/components/Card';
 import { onEnter } from '../../shared/lib/onEnter';
 import { SKILL_CATALOG } from '../talent/mock';
 import { LEVEL_DESCRIPTIONS, LEVEL_LABELS, SKILL_LEVELS } from '../talent/skillLevels';
-import { LevelPicker } from './LevelPicker';
+import { GuidedSkillsCallout } from '../skill-assessment/GuidedSkillsCallout';
+import { LevelPicker } from '../talent/LevelPicker';
 import type { ProfileDraft } from './profileDraft';
 import type { ProfileDraftActions } from './useProfileDraft';
 
 interface SkillsEditorProps {
   formId: string;
+  consultantId: string;
+  listSearch?: string;
   draft: ProfileDraft;
   actions: ProfileDraftActions;
 }
 
-export function SkillsEditor({ formId, draft, actions }: SkillsEditorProps) {
+export function SkillsEditor({ formId, consultantId, listSearch, draft, actions }: SkillsEditorProps) {
   const { skills, newSkill, newLevel, skillError } = draft;
   return (
     <Card title="Skills" aside={<span className="muted small">{skills.length} skills</span>}>
+      <GuidedSkillsCallout consultantId={consultantId} listSearch={listSearch} />
+
       <ul className="level-guide">
         {SKILL_LEVELS.map((l) => (
           <li key={l}>

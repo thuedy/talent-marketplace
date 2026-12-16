@@ -32,6 +32,7 @@ Organised by domain, as the harness's web rules ask:
 - `src/domain/availability/`: availability rules and the profile timeline
 - `src/domain/people/`: finding people: list page, filters (kept in the URL), cards and the people timeline
 - `src/domain/profile/`: viewing and editing a profile
+- `src/domain/skill-assessment/`: the guided skill check (suggested skills, experience questions, suggested level)
 - `src/domain/assistant/`: the chat (rule-based answers, the AI answer and `chatContract.ts`, the `/api/chat` contract)
 - `src/shared/`: no domain knowledge (Card, EmptyState, date helpers, the API response envelope)
 - `server/`: the OpenRouter call, used by the Vite dev plugin and by `api/chat.ts` on Vercel
@@ -39,7 +40,7 @@ Organised by domain, as the harness's web rules ask:
 
 ## Project rules
 
-- Domains may import from `talent`, `availability` and `shared`; `shared` imports from no domain.
+- Domains may import from `talent`, `availability` and `shared` (and `profile` links into `skill-assessment`); `shared` imports from no domain.
 - `server/` runs in Node directly, so its imports, and anything it imports from `src/`, use `.ts` extensions.
 - Never put the OpenRouter key in a `VITE_` variable: Vite ships those to the browser.
 - All dates in the mock data are relative to today; tests must not assume a fixed date.
