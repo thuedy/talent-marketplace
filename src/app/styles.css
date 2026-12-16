@@ -241,6 +241,16 @@ textarea {
   background: var(--accent-hover);
 }
 
+.btn-danger {
+  background: var(--over);
+  border-color: var(--over);
+  color: #fff;
+}
+
+.btn-danger:hover {
+  background: #a33024;
+}
+
 .btn-ghost {
   border-color: transparent;
   background: transparent;

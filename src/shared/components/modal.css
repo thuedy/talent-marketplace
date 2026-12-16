@@ -70,3 +70,16 @@ body:has(.modal[open]) {
   background: var(--bg);
   color: var(--text);
 }
+
+.modal-small {
+  width: min(420px, calc(100vw - 32px));
+}
+
+.confirm-message {
+  margin: 6px 0 18px;
+  font-size: 14px;
+}
+
+.confirm-actions {
+  justify-content: flex-end;
+}

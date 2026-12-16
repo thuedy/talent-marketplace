@@ -34,7 +34,8 @@ the site to your team. Each answer is logged in the function logs with its cost,
    → answer four experience questions per skill and see the suggested level → Review → Add to profile.
    "Recommended for you" on My profile and Edit profile says why each skill is suggested; + opens the
    four questions in a popup and adds the skill at the suggested level. On Edit profile, "Reassess"
-   next to a skill opens the same popup to update its level.
+   next to a skill opens the same popup to update its level. On My profile, hovering a skill shows
+   reassess and remove icons that save straight away (remove asks to confirm).
 4. **Chat:** Ask (bottom right) → "Which senior designers are free in 6 weeks?" → "only in Helsinki" →
    open Maija Korhonen → "Who could replace them?"
 

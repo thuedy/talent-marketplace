@@ -1,17 +1,19 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Card } from '../../shared/components/Card';
+import { ConfirmDialog } from '../../shared/components/ConfirmDialog';
 import { formatMonthYear } from '../../shared/lib/dates';
 import { RecommendedSkills } from '../skill-assessment/RecommendedSkills';
 import { SkillCheckDialog } from '../skill-assessment/SkillCheckDialog';
 import { guidedSkillsPath } from '../skill-assessment/guidedSkillsPath';
 import { useRecommendedSkills } from '../skill-assessment/useRecommendedSkills';
-import { LevelMeter } from '../talent/LevelMeter';
-import { useProfiles } from '../talent/ProfileStore';
 import { SkillTag } from '../talent/SkillTag';
-import { LEVEL_LABELS } from '../talent/skillLevels';
-import type { Consultant, SkillLevel } from '../talent/types';
+import type { Consultant } from '../talent/types';
+import { ProfileSkillList } from './ProfileSkillList';
 import { byEndDateNewestFirst, byLevelThenName } from './profileOrder';
+import { useProfileSkills } from './useProfileSkills';
+
+type SkillDialog = { kind: 'add' | 'reassess' | 'remove'; skill: string };
 
 interface SkillsAndExperienceCardProps {
   consultant: Consultant;
@@ -22,14 +24,11 @@ interface SkillsAndExperienceCardProps {
 export function SkillsAndExperienceCard({ consultant, isMe, listSearch }: SkillsAndExperienceCardProps) {
   const skills = [...consultant.skills].sort(byLevelThenName);
   const pastProjects = [...consultant.pastProjects].sort(byEndDateNewestFirst);
-  const growing = new Set(consultant.goals.skillsToGrow.map((s) => s.toLowerCase()));
   const recommendations = useRecommendedSkills(consultant);
-  const { updateConsultant } = useProfiles();
-  const [adding, setAdding] = useState<string | null>(null);
-  const addSkill = (name: string, level: SkillLevel) => {
-    updateConsultant(consultant.id, { about: consultant.about, goals: consultant.goals, skills: [...consultant.skills, { name, level }] });
-    setAdding(null);
-  };
+  const skillActions = useProfileSkills(consultant);
+  const [dialog, setDialog] = useState<SkillDialog | null>(null);
+  const close = () => setDialog(null);
+  const levelOf = (name: string) => consultant.skills.find((s) => s.name === name)?.level;
   return (
     <Card title="Skills & experience" className="card-primary">
       <div className="sub-heading-row">
@@ -46,40 +45,60 @@ export function SkillsAndExperienceCard({ consultant, isMe, listSearch }: Skills
           )}
         </span>
       </div>
-      <ul className="skill-list">
-        {skills.map((s) => (
-          <li key={s.name}>
-            <span className="skill-name">
-              {s.name}
-              {growing.has(s.name.toLowerCase()) && (
-                <span className="growing-tag" title="Also listed under skills to grow">
-                  Growing
-                </span>
-              )}
-            </span>
-            <LevelMeter level={s.level} focusable />
-            <span className="skill-level muted">{LEVEL_LABELS[s.level]}</span>
-          </li>
-        ))}
-      </ul>
+      <ProfileSkillList
+        skills={skills}
+        skillsToGrow={consultant.goals.skillsToGrow}
+        onReassess={isMe ? (name) => setDialog({ kind: 'reassess', skill: name }) : undefined}
+        onRemove={isMe ? (name) => setDialog({ kind: 'remove', skill: name }) : undefined}
+      />
 
       {isMe && (
         <RecommendedSkills
           consultantId={consultant.id}
           recommendations={recommendations}
-          onAdd={setAdding}
+          onAdd={(name) => setDialog({ kind: 'add', skill: name })}
           listSearch={listSearch}
           from="profile"
         />
       )}
 
-      {adding && (
+      {dialog?.kind === 'add' && (
         <SkillCheckDialog
           consultant={consultant}
-          skill={adding}
-          onApply={(level) => addSkill(adding, level)}
-          onClose={() => setAdding(null)}
+          skill={dialog.skill}
+          onApply={(level) => {
+            skillActions.add(dialog.skill, level);
+            close();
+          }}
+          onClose={close}
         />
+      )}
+
+      {dialog?.kind === 'reassess' && (
+        <SkillCheckDialog
+          consultant={consultant}
+          skill={dialog.skill}
+          currentLevel={levelOf(dialog.skill)}
+          onApply={(level) => {
+            skillActions.setLevel(dialog.skill, level);
+            close();
+          }}
+          onClose={close}
+        />
+      )}
+
+      {dialog?.kind === 'remove' && (
+        <ConfirmDialog
+          title={`Remove ${dialog.skill}?`}
+          confirmLabel="Remove"
+          onConfirm={() => {
+            skillActions.remove(dialog.skill);
+            close();
+          }}
+          onClose={close}
+        >
+          It disappears from your profile and from staffing searches. You can add it again any time.
+        </ConfirmDialog>
       )}
 
       <h3 className="sub-heading">Past projects</h3>
