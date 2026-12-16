@@ -4,6 +4,7 @@ import { LevelMeter } from '../talent/LevelMeter';
 import { LEVEL_LABELS } from '../talent/skillLevels';
 import type { Consultant, SkillLevel } from '../talent/types';
 import './guidedSkills.css';
+import { DescribeSkill } from './DescribeSkill';
 import { SkillQuestions } from './SkillQuestions';
 import { assess, type Answers } from './skillAssessment';
 import { projectsWithSkill } from './skillSuggestions';
@@ -35,6 +36,8 @@ export function SkillCheckDialog({ consultant, skill, currentLevel, onApply, onC
         {currentLevel === undefined ? 'Answer four quick questions and we suggest a level.' : `Now set to ${LEVEL_LABELS[currentLevel]}.`}
         {evidence.length > 0 && <> Used on {evidence.map((p) => p.name).join(' and ')}.</>}
       </p>
+
+      <DescribeSkill skill={skill} onFilled={setAnswers} />
 
       <SkillQuestions skill={skill} answers={answers} onAnswer={(key, value) => setAnswers((a) => ({ ...a, [key]: value }))} />
 

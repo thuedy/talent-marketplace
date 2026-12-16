@@ -16,6 +16,9 @@ knowledge.
 ## Runtime
 
 - Static single-page app on Vercel (hash routes, so no rewrites).
-- `api/chat.ts` (Vercel function) and the Vite dev plugin both use `server/openRouter.ts`. The request and answer are
-  defined once in `src/domain/assistant/chatContract.ts` and validated with Zod on both sides.
+- AI endpoints (`/api/chat`, `/api/skill-level`, `/api/skill-ideas`, `/api/project-import`) are "AI tasks" in
+  `server/tasks/`, listed in `server/aiRoutes.ts`. The Vite dev plugin serves them locally and `api/*.ts` on Vercel;
+  both call `server/openRouter.ts`. Each task's request and answer are defined once in the owning domain's
+  `*Contract.ts` and validated with Zod on both sides. Every AI feature falls back to rules or explains itself when the
+  AI can't answer.
 - No database: profiles come from `mock.ts`, and edits live in `sessionStorage`.

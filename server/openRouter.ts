@@ -1,19 +1,12 @@
 import { z } from 'zod';
-import {
-  chatAnswerSchema,
-  chatRequestSchema,
-  type ChatAnswer,
-  type ChatRequest,
-  type FailureCode,
-} from '../src/domain/assistant/chatContract.ts';
-import { systemPrompt } from './systemPrompt.ts';
+import type { FailureCode } from '../src/shared/api/failureCode.ts';
+import { parseJson, type AiTask, type ModelMessage } from './aiTask.ts';
 
 const ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
 export const DEFAULT_MODEL = 'anthropic/claude-haiku-5.5';
-const MAX_ANSWER_TOKENS = 3000;
 const TIMEOUT_MS = 45_000;
 
-export type ChatResult = { answer: ChatAnswer; usage?: Usage } | { error: FailureCode; detail?: string };
+export type AiResult = { answer: unknown; usage?: Usage } | { error: FailureCode; detail?: string };
 
 type Usage = z.infer<typeof usageSchema>;
 
@@ -46,28 +39,14 @@ const completionSchema = z.object({
 
 type Completion = z.infer<typeof completionSchema>;
 
-const { $schema: _, ...answerJsonSchema } = z.toJSONSchema(chatAnswerSchema);
-const ANSWER_FORMAT = {
-  type: 'json_schema',
-  json_schema: { name: 'staffing_answer', strict: true, schema: answerJsonSchema },
-};
-
 const FAILURES: Record<number, FailureCode> = { 401: 'bad_key', 402: 'no_credit', 403: 'refused', 429: 'busy' };
 
-function parseJson(json: string): unknown {
-  try {
-    return JSON.parse(json);
-  } catch {
-    return undefined;
-  }
+function answerFormat({ name, answerSchema }: AiTask) {
+  const { $schema: _, ...schema } = z.toJSONSchema(answerSchema);
+  return { type: 'json_schema', json_schema: { name, strict: true, schema } };
 }
 
-export function parseChatRequest(json: string): ChatRequest | undefined {
-  const parsed = chatRequestSchema.safeParse(parseJson(json));
-  return parsed.success ? parsed.data : undefined;
-}
-
-function readCompletion(status: number, completion: Completion): ChatResult {
+function readCompletion(status: number, completion: Completion, answerSchema: z.ZodType): AiResult {
   const choice = completion.choices?.[0];
   // OpenRouter reports failures during generation inside a 200 response.
   const error = completion.error ?? choice?.error;
@@ -77,25 +56,25 @@ function readCompletion(status: number, completion: Completion): ChatResult {
   if (!choice?.message?.content || choice.finish_reason === 'length') {
     return { error: 'unavailable', detail: `No complete answer (${choice?.finish_reason ?? 'empty'})` };
   }
-  const answer = chatAnswerSchema.safeParse(parseJson(choice.message.content));
+  const answer = answerSchema.safeParse(parseJson(choice.message.content));
   if (!answer.success) return { error: 'unavailable', detail: 'The answer did not match the answer format' };
   const { prompt_tokens, completion_tokens, cost } = completion.usage ?? {};
   return { answer: answer.data, usage: { prompt_tokens, completion_tokens, cost } };
 }
 
-export function buildPayload({ today, roster, messages }: ChatRequest, model?: string) {
+export function buildPayload(task: AiTask, messages: ModelMessage[], model?: string) {
   return {
     model: model?.trim() || DEFAULT_MODEL,
-    max_tokens: MAX_ANSWER_TOKENS,
-    response_format: ANSWER_FORMAT,
+    max_tokens: task.maxAnswerTokens,
+    response_format: answerFormat(task),
     provider: { require_parameters: true, data_collection: 'deny' },
-    messages: [{ role: 'system', content: systemPrompt(today, roster) }, ...messages],
+    messages,
   };
 }
 
 export type Payload = ReturnType<typeof buildPayload>;
 
-export async function askOpenRouter(payload: Payload, { apiKey, signal }: Settings): Promise<ChatResult> {
+export async function askOpenRouter(payload: Payload, answerSchema: z.ZodType, { apiKey, signal }: Settings): Promise<AiResult> {
   const key = apiKey?.trim();
   if (!key) return { error: 'no_key' };
   try {
@@ -107,7 +86,7 @@ export async function askOpenRouter(payload: Payload, { apiKey, signal }: Settin
     });
     const completion = completionSchema.safeParse(await response.json());
     // A body of an unknown shape still gets its failure read from the HTTP status.
-    return readCompletion(response.status, completion.success ? completion.data : {});
+    return readCompletion(response.status, completion.success ? completion.data : {}, answerSchema);
   } catch (e) {
     return { error: 'unavailable', detail: e instanceof Error ? e.message : String(e) };
   }

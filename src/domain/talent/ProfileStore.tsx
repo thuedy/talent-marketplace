@@ -10,7 +10,7 @@ import { TODAY, toISO } from '../../shared/lib/dates';
 
 const STORAGE_KEY = 'talent-marketplace:consultants:v2';
 
-export type ProfileChanges = Pick<Consultant, 'skills' | 'goals' | 'about'>;
+export type ProfileChanges = Partial<Pick<Consultant, 'skills' | 'goals' | 'about' | 'pastProjects'>>;
 
 interface ProfileStore {
   consultants: Consultant[];

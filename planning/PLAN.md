@@ -25,3 +25,4 @@ Detail: [architecture](architecture.md) · [notes](notes.md)
 | TM-E6 | Team harness in the repo and code aligned to its patterns | M3 | IN PROGRESS |
 | TM-E7 | Guided experience for adding skills | M3 | IN PROGRESS |
 | TM-E8 | Merge with the other groups' apps into one staffing tool | M3 | PENDING |
+| TM-E9 | AI help for keeping skills and projects up to date | M3 | IN PROGRESS |

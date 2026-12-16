@@ -2,15 +2,14 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Card } from '../../shared/components/Card';
 import { ConfirmDialog } from '../../shared/components/ConfirmDialog';
-import { formatMonthYear } from '../../shared/lib/dates';
 import { RecommendedSkills } from '../skill-assessment/RecommendedSkills';
 import { SkillCheckDialog } from '../skill-assessment/SkillCheckDialog';
 import { guidedSkillsPath } from '../skill-assessment/guidedSkillsPath';
 import { useRecommendedSkills } from '../skill-assessment/useRecommendedSkills';
-import { SkillTag } from '../talent/SkillTag';
 import type { Consultant } from '../talent/types';
+import { PastProjectsSection } from './PastProjectsSection';
 import { ProfileSkillList } from './ProfileSkillList';
-import { byEndDateNewestFirst, byLevelThenName } from './profileOrder';
+import { byLevelThenName } from './profileOrder';
 import { useProfileSkills } from './useProfileSkills';
 
 type SkillDialog = { kind: 'add' | 'reassess' | 'remove'; skill: string };
@@ -23,8 +22,7 @@ interface SkillsAndExperienceCardProps {
 
 export function SkillsAndExperienceCard({ consultant, isMe, listSearch }: SkillsAndExperienceCardProps) {
   const skills = [...consultant.skills].sort(byLevelThenName);
-  const pastProjects = [...consultant.pastProjects].sort(byEndDateNewestFirst);
-  const recommendations = useRecommendedSkills(consultant);
+  const { recommendations, byAi } = useRecommendedSkills(consultant);
   const skillActions = useProfileSkills(consultant);
   const [dialog, setDialog] = useState<SkillDialog | null>(null);
   const close = () => setDialog(null);
@@ -56,6 +54,7 @@ export function SkillsAndExperienceCard({ consultant, isMe, listSearch }: Skills
         <RecommendedSkills
           consultantId={consultant.id}
           recommendations={recommendations}
+          byAi={byAi}
           onAdd={(name) => setDialog({ kind: 'add', skill: name })}
           listSearch={listSearch}
           from="profile"
@@ -101,31 +100,7 @@ export function SkillsAndExperienceCard({ consultant, isMe, listSearch }: Skills
         </ConfirmDialog>
       )}
 
-      <h3 className="sub-heading">Past projects</h3>
-      <ul className="past-projects">
-        {pastProjects.map((p) => (
-          <li key={p.name + p.start}>
-            <div className="past-project-head">
-              <strong>{p.name}</strong>
-              <span className="muted small">
-                {formatMonthYear(p.start)} – {formatMonthYear(p.end)}
-              </span>
-            </div>
-            <p className="muted small">
-              {p.client} · {p.role}
-            </p>
-            <p className="small">{p.summary}</p>
-            {p.skills && p.skills.length > 0 && (
-              <div className="skill-tags project-skills" aria-label="Skills used">
-                {p.skills.map((name) => (
-                  <SkillTag key={name} name={name} />
-                ))}
-              </div>
-            )}
-          </li>
-        ))}
-        {pastProjects.length === 0 && <li className="muted">No past projects added yet.</li>}
-      </ul>
+      <PastProjectsSection consultant={consultant} isMe={isMe} />
     </Card>
   );
 }

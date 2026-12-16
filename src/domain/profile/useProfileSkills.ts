@@ -11,7 +11,7 @@ export interface ProfileSkillActions {
 /** Skill changes made on the profile page itself, saved straight away. */
 export function useProfileSkills(consultant: Consultant): ProfileSkillActions {
   const { updateConsultant } = useProfiles();
-  const save = (skills: Skill[]) => updateConsultant(consultant.id, { about: consultant.about, goals: consultant.goals, skills });
+  const save = (skills: Skill[]) => updateConsultant(consultant.id, { skills });
   return {
     add: (name, level) => save(addSkillTo(consultant.skills, name, level)),
     setLevel: (name, level) => save(changeSkillLevel(consultant.skills, name, level)),

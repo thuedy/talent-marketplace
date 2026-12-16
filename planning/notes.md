@@ -7,6 +7,9 @@
 ## Risks
 
 - Anyone who can open the deployed site can spend the OpenRouter credit; Vercel Deployment Protection limits this.
+- The AI endpoints only check that a request claims to come from the site itself, which scripts can fake, and have no
+  rate limit. `/api/project-import` accepts up to about 4 MB per request. Response until decided: Deployment
+  Protection on, plus a monthly spending cap on the OpenRouter key.
 
 ## Open questions
 

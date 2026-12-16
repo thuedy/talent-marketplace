@@ -21,7 +21,7 @@ interface SkillsEditorProps {
 
 export function SkillsEditor({ formId, consultant, listSearch, draft, actions }: SkillsEditorProps) {
   const { skills, newSkill, newLevel, skillError } = draft;
-  const recommendations = useRecommendedSkills(consultant, skills);
+  const { recommendations, byAi } = useRecommendedSkills(consultant, skills);
   const [checking, setChecking] = useState<string | null>(null);
   const checkedIndex = skills.findIndex((s) => s.name === checking);
 
@@ -64,6 +64,7 @@ export function SkillsEditor({ formId, consultant, listSearch, draft, actions }:
       <RecommendedSkills
         consultantId={consultant.id}
         recommendations={recommendations}
+          byAi={byAi}
         onAdd={setChecking}
         listSearch={listSearch}
         from="edit"

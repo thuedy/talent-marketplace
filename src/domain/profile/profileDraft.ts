@@ -75,7 +75,7 @@ export function withoutGrowSkill(draft: ProfileDraft, name: string): ProfileDraf
   return { ...draft, growSkills: draft.growSkills.filter((s) => s !== name) };
 }
 
-export function toProfileChanges(draft: ProfileDraft): ProfileChanges {
+export function toProfileChanges(draft: ProfileDraft): Required<Pick<ProfileChanges, 'skills' | 'goals'>> & Pick<ProfileChanges, 'about'> {
   return {
     about: draft.about.trim() || undefined,
     skills: draft.skills,

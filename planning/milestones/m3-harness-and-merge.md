@@ -29,3 +29,16 @@ Suggest skills, ask a few experience questions per skill and propose a level the
 ## TM-E8: Merge with the other groups
 
 Bring the opportunity marketplace, matching and business metrics apps together into one deployable tool.
+
+## TM-E9: AI help for keeping skills and projects up to date
+
+Consultants describe their work in their own words and AI turns it into profile data they check before saving. Value
+hypothesis: profiles stay fuller and more accurate when updating them takes a sentence, not a form.
+Out of scope: CV formats other than PDF, text and Markdown; adding projects through the Ask chat.
+
+- [x] AI tasks on the server: one shared OpenRouter call, logging and origin checks for every AI endpoint
+- [x] TM-E9-S1: Describe a skill in your own words and AI fills in the four questions (rules still set the level)
+- [x] TM-E9-S2: Recommended skills with personal AI reasons, rule-based fallback, cached per profile per session
+- [x] TM-E9-S3: Add past projects from a description or an uploaded CV, reviewed and edited before adding
+- [ ] Try the three with a real key and tune the instructions in `server/tasks/`
+- [ ] Decide whether deployed AI endpoints need a spending cap beyond Deployment Protection
