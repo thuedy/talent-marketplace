@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { join } from 'node:path';
 import { loadEnv, type Plugin, type ResolvedConfig } from 'vite';
+import type { ChatResponse } from '../src/domain/assistant/chatContract.ts';
 import { LOG_FILE, logExchange } from './llmLog.ts';
 import { askOpenRouter, buildPayload, parseChatRequest, type ChatResult } from './openRouter.ts';
 
@@ -26,7 +27,7 @@ async function readBody(req: IncomingMessage): Promise<string | undefined> {
   return Buffer.concat(chunks).toString('utf8');
 }
 
-function send(res: ServerResponse, status: number, body: unknown): void {
+function send(res: ServerResponse, status: number, body: ChatResponse): void {
   res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(body));
 }
@@ -53,17 +54,20 @@ export function chatPlugin(): Plugin {
     apply: 'serve',
     configureServer({ config, middlewares }) {
       middlewares.use('/api/chat', async (req, res) => {
-        if (!isFromThisApp(req)) return send(res, 403, { error: 'bad_request' });
+        if (!isFromThisApp(req)) return send(res, 403, { success: false, error: 'bad_request' });
         const abandoned = new AbortController();
         res.on('close', () => abandoned.abort());
         try {
           const result = await answer(req, config, abandoned.signal);
           if (abandoned.signal.aborted) return;
-          if ('error' in result) config.logger.warn(`[chat] ${result.error}${result.detail ? `: ${result.detail}` : ''}`);
-          send(res, 'error' in result ? 502 : 200, 'error' in result ? { error: result.error } : { answer: result.answer });
+          if ('error' in result) {
+            config.logger.warn(`[chat] ${result.error}${result.detail ? `: ${result.detail}` : ''}`);
+            return send(res, 502, { success: false, error: result.error });
+          }
+          send(res, 200, { success: true, data: result.answer });
         } catch (e) {
           config.logger.error(`[chat] ${e instanceof Error ? e.message : String(e)}`);
-          send(res, 500, { error: 'unavailable' });
+          send(res, 500, { success: false, error: 'unavailable' });
         }
       });
     },
