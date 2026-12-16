@@ -23,7 +23,7 @@
   padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 12px 28px;
+  gap: 16px;
 }
 
 .recommended-list li {
