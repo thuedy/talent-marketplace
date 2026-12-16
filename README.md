@@ -9,7 +9,8 @@ development goals and availability. Mock data only: there is no backend and no l
 npm install
 npm run dev      # http://localhost:5173
 npm run build    # type-check and build the static site into dist/
-npm test         # unit tests for the chat
+npm test         # unit tests
+npm run test:coverage
 ```
 
 ## Deploy to Vercel
@@ -50,15 +51,43 @@ questions but not the key, and Git ignores it. Delete it whenever you like.
 
 The rules also think along: it points out risks (no backup, tentative bookings, old profiles), offers looser versions of a
 search, proposes a team for several roles, and answers "Who would you pick?" and "Challenge me". These come from fixed
-rules in `advice.ts` and `team.ts`.
+rules in `src/domain/assistant/advice.ts` and `team.ts`.
 
 ## Where things are
 
-- `src/assistant/`: the chat. `interpret.ts` turns a message into a question, `answer.ts` answers it,
-  `ChatAssistant.tsx` is the panel.
-- `server/`: the local helper that calls OpenRouter, and the instructions for the model (`systemPrompt.ts`).
-- `src/data/mock.ts`: consultants, projects, assignments and absences. All dates are relative to today.
-- `src/lib/availability.ts`: availability rules (tentative counts as booked; short absences don't break a free period).
-- `src/lib/filters.ts`: search, filters and sorting (kept in the URL).
-- `src/components/AvailabilityTimeline.tsx`: the 6-month timeline.
-- `src/store/ProfileStore.tsx`: session-only profile edits.
+The code is organised by domain (see [CLAUDE.md](CLAUDE.md) for the full layout):
+
+- `src/app/`: entry point, routes and the app shell.
+- `src/domain/assistant/`: the chat. `interpret.ts` turns a message into a question, `answer.ts` answers it,
+  `ChatAssistant.tsx` is the panel, `chatContract.ts` defines what `/api/chat` accepts and returns.
+- `src/domain/talent/mock.ts`: consultants, projects, assignments and absences. All dates are relative to today.
+- `src/domain/availability/availability.ts`: availability rules (tentative counts as booked; short absences don't break
+  a free period). `AvailabilityTimeline.tsx` is the 6-month timeline.
+- `src/domain/people/filters.ts`: search, filters and sorting (kept in the URL).
+- `src/domain/profile/`: the profile page and the edit form (`profileDraft.ts` holds the editing rules).
+- `src/domain/talent/ProfileStore.tsx`: session-only profile edits.
+- `server/`: the helper that calls OpenRouter, and the instructions for the model (`systemPrompt.ts`).
+- `planning/PLAN.md`: milestones and epics.
+
+## Claude Code harness
+
+The team's shared Claude Code harness is in `.claude/`, copied from
+[futu-marcos-silveira/general-harness](https://github.com/futu-marcos-silveira/general-harness) at commit `80eea6a`.
+Claude Code picks it up automatically when you open this repo, so no global install is needed:
+
+- `.claude/CLAUDE.md`: general instructions (planning model, testing, architecture, behaviour).
+- `.claude/rules/`: coding rules that load when matching files are touched (common, TypeScript, web, planning, …).
+- `.claude/skills/`, `.claude/agents/`, `.claude/commands/`: skills, subagents and slash commands (`/code`, `/commit`, `/update-docs`).
+- `.claude/settings.json`: the hooks (block `--no-verify`, protect linter configs, typecheck edited files and warn about
+  `console.log` when Claude stops). They run from `.claude/scripts/`.
+- `.mcp.json`: the Playwright MCP server used by the `e2e-runner` agent. Claude Code asks before enabling it.
+
+Left out on purpose: the harness owner's personal settings (model, theme, permission mode, turned-off skills) and
+`commands-disabled/`. Put personal preferences in `.claude/settings.local.json`, which Git ignores.
+
+If you also have the harness in `~/.claude`, its hooks run twice (once from each settings file). Remove the global copy,
+or keep it only if you need it for other projects.
+
+To update: copy the changed folders from the harness repo into `.claude/`, keep the `$CLAUDE_PROJECT_DIR` paths in
+`.claude/settings.json` and `.claude/scripts/package.json` (it marks the hook scripts as CommonJS, since this project is
+an ES module package), then update the commit above.

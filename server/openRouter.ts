@@ -1,3 +1,11 @@
+import { z } from 'zod';
+import {
+  chatAnswerSchema,
+  chatRequestSchema,
+  type ChatAnswer,
+  type ChatRequest,
+  type FailureCode,
+} from '../src/domain/assistant/chatContract.ts';
 import { systemPrompt } from './systemPrompt.ts';
 
 const ENDPOINT = 'https://openrouter.ai/api/v1/chat/completions';
@@ -5,69 +13,58 @@ export const DEFAULT_MODEL = 'anthropic/claude-haiku-5.5';
 const MAX_ANSWER_TOKENS = 3000;
 const TIMEOUT_MS = 45_000;
 
-export type FailureCode = 'no_key' | 'bad_key' | 'no_credit' | 'refused' | 'busy' | 'bad_request' | 'unavailable';
+export type ChatResult = { answer: ChatAnswer; usage?: Usage } | { error: FailureCode; detail?: string };
 
-export interface ChatMessage {
-  role: 'user' | 'assistant';
-  content: string;
-}
-
-export interface ChatRequest {
-  today: string;
-  roster: string;
-  messages: ChatMessage[];
-}
-
-export type ChatResult = { answer: unknown; usage?: Usage } | { error: FailureCode; detail?: string };
-
-interface Usage {
-  prompt_tokens?: number;
-  completion_tokens?: number;
-  cost?: number; // US dollars
-}
+type Usage = z.infer<typeof usageSchema>;
 
 interface Settings {
   apiKey: string | undefined;
   signal?: AbortSignal;
 }
 
-interface Completion {
-  usage?: Usage;
-  error?: { code?: number; message?: string };
-  choices?: { finish_reason?: string; message?: { content?: string }; error?: { code?: number; message?: string } }[];
-}
+const usageSchema = z.object({
+  prompt_tokens: z.number().optional(),
+  completion_tokens: z.number().optional(),
+  cost: z.number().optional(), // US dollars
+});
 
-const texts = { type: 'array', items: { type: 'string' } };
+const failureSchema = z.object({ code: z.number().optional(), message: z.string().optional() });
+
+const completionSchema = z.object({
+  usage: usageSchema.optional(),
+  error: failureSchema.optional(),
+  choices: z
+    .array(
+      z.object({
+        finish_reason: z.string().nullish(),
+        message: z.object({ content: z.string().nullish() }).optional(),
+        error: failureSchema.optional(),
+      }),
+    )
+    .optional(),
+});
+
+type Completion = z.infer<typeof completionSchema>;
+
+const { $schema: _, ...answerJsonSchema } = z.toJSONSchema(chatAnswerSchema);
 const ANSWER_FORMAT = {
   type: 'json_schema',
-  json_schema: {
-    name: 'staffing_answer',
-    strict: true,
-    schema: {
-      type: 'object',
-      properties: { text: { type: 'string' }, peopleIds: texts, ideas: texts, suggestions: texts },
-      required: ['text', 'peopleIds', 'ideas', 'suggestions'],
-      additionalProperties: false,
-    },
-  },
+  json_schema: { name: 'staffing_answer', strict: true, schema: answerJsonSchema },
 };
 
 const FAILURES: Record<number, FailureCode> = { 401: 'bad_key', 402: 'no_credit', 403: 'refused', 429: 'busy' };
 
-const isMessage = (m: unknown): m is ChatMessage => {
-  const { role, content } = (m ?? {}) as Partial<ChatMessage>;
-  return (role === 'user' || role === 'assistant') && typeof content === 'string';
-};
-
-export function parseChatRequest(json: string): ChatRequest | undefined {
+function parseJson(json: string): unknown {
   try {
-    const { today, roster, messages } = (JSON.parse(json) ?? {}) as Partial<ChatRequest>;
-    if (typeof today !== 'string' || typeof roster !== 'string') return undefined;
-    if (!Array.isArray(messages) || !messages.length || !messages.every(isMessage)) return undefined;
-    return { today, roster, messages };
+    return JSON.parse(json);
   } catch {
     return undefined;
   }
+}
+
+export function parseChatRequest(json: string): ChatRequest | undefined {
+  const parsed = chatRequestSchema.safeParse(parseJson(json));
+  return parsed.success ? parsed.data : undefined;
 }
 
 function readCompletion(status: number, completion: Completion): ChatResult {
@@ -80,8 +77,10 @@ function readCompletion(status: number, completion: Completion): ChatResult {
   if (!choice?.message?.content || choice.finish_reason === 'length') {
     return { error: 'unavailable', detail: `No complete answer (${choice?.finish_reason ?? 'empty'})` };
   }
+  const answer = chatAnswerSchema.safeParse(parseJson(choice.message.content));
+  if (!answer.success) return { error: 'unavailable', detail: 'The answer did not match the answer format' };
   const { prompt_tokens, completion_tokens, cost } = completion.usage ?? {};
-  return { answer: JSON.parse(choice.message.content), usage: { prompt_tokens, completion_tokens, cost } };
+  return { answer: answer.data, usage: { prompt_tokens, completion_tokens, cost } };
 }
 
 export function buildPayload({ today, roster, messages }: ChatRequest, model?: string) {
@@ -106,7 +105,9 @@ export async function askOpenRouter(payload: Payload, { apiKey, signal }: Settin
       signal: AbortSignal.any([AbortSignal.timeout(TIMEOUT_MS), ...(signal ? [signal] : [])]),
       body: JSON.stringify(payload),
     });
-    return readCompletion(response.status, (await response.json()) as Completion);
+    const completion = completionSchema.safeParse(await response.json());
+    // A body of an unknown shape still gets its failure read from the HTTP status.
+    return readCompletion(response.status, completion.success ? completion.data : {});
   } catch (e) {
     return { error: 'unavailable', detail: e instanceof Error ? e.message : String(e) };
   }
