@@ -29,7 +29,19 @@ the site to your team. Each answer is logged in the function logs with its cost,
    From "15 Jan" (or about 5 weeks from today) → open Maija Korhonen → check the availability timeline.
 2. **Consultant:** My profile (signed in as Aino Laine) → Edit profile → add a skill, change goals → Save.
    Changes last for the browser session; "Reset demo data" in the top bar undoes them.
-3. **Chat:** Ask (bottom right) → "Which senior designers are free in 6 weeks?" → "only in Helsinki" →
+3. **Guided skills (prototype):** My profile → "Add skills" (top right of Skills & experience, or
+   "More ideas" under the recommendations) → pick suggested skills (from your projects, growth goals, your practice, related skills)
+   → answer four experience questions per skill and see the suggested level → Review → Add to profile.
+   "Recommended for you" on My profile and Edit profile says why each skill is suggested; + opens the
+   four questions in a popup and adds the skill at the suggested level. On Edit profile, "Reassess"
+   next to a skill opens the same popup to update its level. On My profile, hovering a skill shows
+   reassess and remove icons that save straight away (remove asks to confirm).
+   With AI on: in the skill popup and in each step of the guided page, "Describe it in your own words" fills in the
+   four answers; recommendations get personal reasons (marked ✦ AI), on the profile and as the first card of the guided
+   page; and "Add projects" under Past projects drafts projects from a description or an
+   uploaded CV (PDF, text or Markdown) for you to check before adding. You can also enter projects by hand there,
+   with or without AI, and the form opens empty when the AI finds nothing.
+4. **Chat:** Ask (bottom right) → "Which senior designers are free in 6 weeks?" → "only in Helsinki" →
    open Maija Korhonen → "Who could replace them?"
 
 ## Chat assistant
@@ -45,6 +57,11 @@ The chat has two ways to answer:
 To turn the AI on, copy `.env.example` to `.env.local`, paste your OpenRouter key after `OPENROUTER_API_KEY=` and ask a
 question. Git ignores `.env.local`. Never give the key a name that starts with `VITE_`: Vite puts those in the public
 site. Set `OPENROUTER_MODEL` to try another model.
+
+The same key turns on the AI help for skills and projects (see journey 3). Without it, recommendations use the
+built-in rules and the describe and import boxes say the AI isn't set up. Skill recommendations are asked for once per
+profile per browser session. Uploaded PDFs go to the model but are only named in `llm.log`; typed text and the text of uploaded text files
+are logged in full, like chat questions.
 
 Everything sent to the model, and its answer, is added to `llm.log` in the project folder. It holds the profiles and
 questions but not the key, and Git ignores it. Delete it whenever you like.
@@ -65,8 +82,11 @@ The code is organised by domain (see [CLAUDE.md](CLAUDE.md) for the full layout)
   a free period). `AvailabilityTimeline.tsx` is the 6-month timeline.
 - `src/domain/people/filters.ts`: search, filters and sorting (kept in the URL).
 - `src/domain/profile/`: the profile page and the edit form (`profileDraft.ts` holds the editing rules).
+- `src/domain/skill-assessment/`: the guided skill check. The questions and level rules are in `skillAssessment.ts`,
+  the suggestions in `skillSuggestions.ts`.
 - `src/domain/talent/ProfileStore.tsx`: session-only profile edits.
-- `server/`: the helper that calls OpenRouter, and the instructions for the model (`systemPrompt.ts`).
+- `server/`: the AI endpoints. `aiRoutes.ts` lists them, `tasks/` has each one's instructions for the model, and
+  `openRouter.ts` calls OpenRouter. `api/` has one Vercel function per endpoint.
 - `planning/PLAN.md`: milestones and epics.
 
 ## Claude Code harness

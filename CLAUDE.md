@@ -10,13 +10,13 @@ The team harness lives in `.claude/` (agents, skills, rules, hooks); its general
 
 - React 19 + TypeScript (strict) + Vite, hash routing with React Router
 - Vitest for unit tests, colocated in `__tests__/` folders
-- Zod for validation at system boundaries (`/api/chat` requests and answers, the OpenRouter response)
-- Vercel: static site plus one function, `api/chat.ts`, that calls OpenRouter with a server-side key
+- Zod for validation at system boundaries (requests and answers of the `/api/*` AI endpoints, the OpenRouter response)
+- Vercel: static site plus one function per AI endpoint in `api/`, calling OpenRouter with a server-side key
 
 ## Commands
 
 ```bash
-npm run dev            # http://localhost:5173, includes the local /api/chat helper
+npm run dev            # http://localhost:5173, includes the local /api/* AI endpoints
 npm test               # unit tests
 npm run test:coverage  # coverage for logic files (80% is the benchmark, not a gate)
 npm run typecheck      # app and server
@@ -32,14 +32,18 @@ Organised by domain, as the harness's web rules ask:
 - `src/domain/availability/`: availability rules and the profile timeline
 - `src/domain/people/`: finding people: list page, filters (kept in the URL), cards and the people timeline
 - `src/domain/profile/`: viewing and editing a profile
+- `src/domain/skill-assessment/`: the guided skill check (suggested skills, experience questions, suggested level)
 - `src/domain/assistant/`: the chat (rule-based answers, the AI answer and `chatContract.ts`, the `/api/chat` contract)
 - `src/shared/`: no domain knowledge (Card, EmptyState, date helpers, the API response envelope)
-- `server/`: the OpenRouter call, used by the Vite dev plugin and by `api/chat.ts` on Vercel
+- `server/`: the AI endpoints. `aiRoutes.ts` lists them, `tasks/` holds each one's instructions for the model, and
+  `openRouter.ts` makes the call, used by the Vite dev plugin and by the `api/*.ts` functions on Vercel
 - `planning/`: delivery plan; [planning/PLAN.md](planning/PLAN.md) is the index
 
 ## Project rules
 
-- Domains may import from `talent`, `availability` and `shared`; `shared` imports from no domain.
+- Domains may import from `talent`, `availability` and `shared` (and `profile` links into `skill-assessment`); `shared` imports from no domain.
 - `server/` runs in Node directly, so its imports, and anything it imports from `src/`, use `.ts` extensions.
 - Never put the OpenRouter key in a `VITE_` variable: Vite ships those to the browser.
+- A new AI endpoint needs a task in `server/tasks/`, an entry in `server/aiRoutes.ts` and a matching `api/<name>.ts`
+  (a test checks the last two agree). Its request and answer schemas live in the owning domain's `*Contract.ts`.
 - All dates in the mock data are relative to today; tests must not assume a fixed date.

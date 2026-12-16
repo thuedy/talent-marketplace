@@ -6,6 +6,7 @@ import {
   toProfileChanges,
   withNewGrowSkill,
   withNewSkill,
+  withSkillAdded,
   withSkillLevel,
   withoutSkill,
 } from '../profileDraft';
@@ -78,5 +79,20 @@ describe('toProfileChanges', () => {
     const changes = toProfileChanges(draftFrom(person));
     expect(changes.skills).toEqual(person.skills);
     expect(changes.goals.skillsToGrow).toEqual(person.goals.skillsToGrow);
+  });
+});
+
+describe('withSkillAdded', () => {
+  it('adds a recommended skill at the starting level, ready to be assessed', () => {
+    expect(withSkillAdded(empty, 'Accessibility').skills).toEqual([{ name: 'Accessibility', level: 2 }]);
+  });
+
+  it('adds it at the level confirmed in the skill check', () => {
+    expect(withSkillAdded(empty, 'Accessibility', 4).skills).toEqual([{ name: 'Accessibility', level: 4 }]);
+  });
+
+  it('leaves the draft alone when the skill is already there', () => {
+    const draft = { ...empty, skills: [{ name: 'Accessibility', level: 4 as const }] };
+    expect(withSkillAdded(draft, 'accessibility')).toBe(draft);
   });
 });

@@ -1,10 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { isFromThisApp } from '../chatPlugin.ts';
+import { isFromThisApp } from '../aiPlugin.ts';
+import { parseJson } from '../aiTask.ts';
 import { formatEntry } from '../llmLog.ts';
-import { DEFAULT_MODEL, askOpenRouter, buildPayload, parseChatRequest } from '../openRouter.ts';
+import { DEFAULT_MODEL, askOpenRouter, buildPayload } from '../openRouter.ts';
+import { chatTask } from '../tasks/chatTask.ts';
 
 const request = { today: '2026-12-15', roster: '[{"id":"a"}]', messages: [{ role: 'user' as const, content: 'Tech lead' }] };
-const payload = buildPayload(request);
+const payload = buildPayload(chatTask, chatTask.toMessages(request)!);
+const ask = (settings: Parameters<typeof askOpenRouter>[2]) => askOpenRouter(payload, chatTask.answerSchema, settings);
 const answer = { text: 'Try Antti.', peopleIds: ['a'], ideas: [], suggestions: [] };
 
 function openRouterReturns(status: number, body: unknown) {
@@ -19,13 +22,13 @@ afterEach(() => vi.unstubAllGlobals());
 describe('askOpenRouter', () => {
   it('makes no call without a key', async () => {
     const fetchMock = openRouterReturns(200, {});
-    expect(await askOpenRouter(payload, { apiKey: ' ' })).toEqual({ error: 'no_key' });
+    expect(await ask({ apiKey: ' ' })).toEqual({ error: 'no_key' });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('sends the key, people data and conversation, and returns the answer', async () => {
     const fetchMock = openRouterReturns(200, completion(JSON.stringify(answer)));
-    expect(await askOpenRouter(payload, { apiKey: 'test-key\n' })).toMatchObject({ answer });
+    expect(await ask({ apiKey: 'test-key\n' })).toMatchObject({ answer });
     const [, init] = fetchMock.mock.calls[0];
     const body = JSON.parse(init.body as string);
     expect(init.headers).toMatchObject({ Authorization: 'Bearer test-key' });
@@ -37,7 +40,7 @@ describe('askOpenRouter', () => {
   it('stops the paid request when the question is abandoned', async () => {
     const fetchMock = openRouterReturns(200, completion(JSON.stringify(answer)));
     const abandoned = new AbortController();
-    await askOpenRouter(payload, { apiKey: 'k', signal: abandoned.signal });
+    await ask({ apiKey: 'k', signal: abandoned.signal });
     abandoned.abort();
     expect(fetchMock.mock.calls[0][1].signal?.aborted).toBe(true);
   });
@@ -50,7 +53,7 @@ describe('askOpenRouter', () => {
     [503, 'unavailable'],
   ])('explains a %i', async (status, error) => {
     openRouterReturns(status, { error: { code: status, message: 'why' } });
-    expect(await askOpenRouter(payload, { apiKey: 'k' })).toEqual({ error, detail: 'why' });
+    expect(await ask({ apiKey: 'k' })).toEqual({ error, detail: 'why' });
   });
 
   it.each([
@@ -60,12 +63,14 @@ describe('askOpenRouter', () => {
     ['an empty response', {}],
   ])('fails cleanly on %s', async (_case, body) => {
     openRouterReturns(200, body);
-    expect(await askOpenRouter(payload, { apiKey: 'k' })).toMatchObject({ error: 'unavailable' });
+    expect(await ask({ apiKey: 'k' })).toMatchObject({ error: 'unavailable' });
   });
 });
 
-describe('parseChatRequest', () => {
-  it('accepts a valid request', () => expect(parseChatRequest(JSON.stringify(request))).toEqual(request));
+describe('chatTask.toMessages', () => {
+  const parseChatRequest = (json: string) => chatTask.toMessages(parseJson(json));
+  it('puts the people data in the system message, then the conversation', () =>
+    expect(parseChatRequest(JSON.stringify(request))).toEqual([expect.objectContaining({ role: 'system' }), request.messages[0]]));
   it.each(['', 'null', '{}', JSON.stringify({ ...request, messages: [] }), JSON.stringify({ ...request, messages: [{ role: 'system', content: 'x' }] })])(
     'rejects %s',
     (json) => expect(parseChatRequest(json)).toBeUndefined(),
@@ -87,7 +92,7 @@ describe('isFromThisApp', () => {
 describe('formatEntry', () => {
   it('shows every message sent and what came back', () => {
     const entry = formatEntry(new Date(2026, 11, 15, 10), payload, { answer });
-    for (const { content } of payload.messages) expect(entry).toContain(content);
+    for (const { content } of payload.messages) expect(entry).toContain(content as string);
     expect(entry).toContain(DEFAULT_MODEL);
     expect(entry).toContain(answer.text);
   });

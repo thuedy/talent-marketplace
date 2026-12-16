@@ -52,6 +52,11 @@ export function withNewSkill(draft: ProfileDraft, catalog: readonly string[]): P
   };
 }
 
+export function withSkillAdded(draft: ProfileDraft, name: string, level: SkillLevel = DEFAULT_NEW_SKILL_LEVEL): ProfileDraft {
+  if (draft.skills.some((s) => sameName(s.name, name))) return draft;
+  return { ...draft, skills: [...draft.skills, { name, level }] };
+}
+
 export function withNewGrowSkill(draft: ProfileDraft, catalog: readonly string[]): ProfileDraft {
   const name = normaliseSkillName(draft.newGrow, catalog);
   const isNew = name && !draft.growSkills.some((s) => sameName(s, name));
@@ -70,7 +75,7 @@ export function withoutGrowSkill(draft: ProfileDraft, name: string): ProfileDraf
   return { ...draft, growSkills: draft.growSkills.filter((s) => s !== name) };
 }
 
-export function toProfileChanges(draft: ProfileDraft): ProfileChanges {
+export function toProfileChanges(draft: ProfileDraft): Required<Pick<ProfileChanges, 'skills' | 'goals'>> & Pick<ProfileChanges, 'about'> {
   return {
     about: draft.about.trim() || undefined,
     skills: draft.skills,
