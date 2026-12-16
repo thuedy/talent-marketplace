@@ -13,7 +13,7 @@ export function AllSkillsList({ skills, selected, onToggle }: AllSkillsListProps
       <ul className="pick-chips">
         {skills.map((name) => (
           <li key={name}>
-            <SkillChip name={name} selected={selected.includes(name)} onToggle={onToggle} />
+            <SkillChip name={name} selected={selected.includes(name)} onPick={onToggle} />
           </li>
         ))}
       </ul>

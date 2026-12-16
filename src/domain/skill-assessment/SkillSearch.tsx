@@ -74,7 +74,7 @@ export function SkillSearch({ owned, selected, extraSelected, onToggle, onAdd }:
             <ul className="pick-chips">
               {matches.map((name) => (
                 <li key={name}>
-                  <SkillChip name={name} selected={selected.includes(name)} onToggle={onToggle} />
+                  <SkillChip name={name} selected={selected.includes(name)} onPick={onToggle} />
                 </li>
               ))}
             </ul>

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import './guidedSkills.css';
+import { SkillChip } from './SkillChip';
 import { guidedSkillsPath } from './guidedSkillsPath';
 import type { SkillSuggestion } from './skillSuggestions';
 
@@ -26,10 +27,7 @@ export function RecommendedSkills({ consultantId, recommendations, onAdd, listSe
       <ul className="recommended-list">
         {recommendations.map((s) => (
           <li key={s.name}>
-            <button type="button" className="recommended-chip" onClick={() => onAdd(s.name)} aria-label={`Add ${s.name}`}>
-              <span aria-hidden="true">+</span>
-              {s.name}
-            </button>
+            <SkillChip name={s.name} onPick={onAdd} />
             <span className="recommended-reason">{s.reason}</span>
           </li>
         ))}
