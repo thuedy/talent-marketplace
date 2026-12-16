@@ -350,6 +350,10 @@ textarea {
   margin-bottom: 16px;
 }
 
+.card-header:has(> .btn) {
+  align-items: center;
+}
+
 .avatar {
   flex: none;
   display: inline-flex;

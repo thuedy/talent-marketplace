@@ -29,8 +29,8 @@ the site to your team. Each answer is logged in the function logs with its cost,
    From "15 Jan" (or about 5 weeks from today) → open Maija Korhonen → check the availability timeline.
 2. **Consultant:** My profile (signed in as Aino Laine) → Edit profile → add a skill, change goals → Save.
    Changes last for the browser session; "Reset demo data" in the top bar undoes them.
-3. **Guided skills (prototype):** My profile → "Add skills with guidance" (next to the skill count, or on
-   Edit profile) → pick suggested skills (from your projects, growth goals, your practice, related skills)
+3. **Guided skills (prototype):** My profile → "Add skills" (top right of Skills & experience, or
+   "More ideas" under the recommendations) → pick suggested skills (from your projects, growth goals, your practice, related skills)
    → answer four experience questions per skill and see the suggested level → Review → Add to profile.
    "Recommended for you" on My profile and Edit profile says why each skill is suggested; + opens the
    four questions in a popup and adds the skill at the suggested level. On Edit profile, "Reassess"

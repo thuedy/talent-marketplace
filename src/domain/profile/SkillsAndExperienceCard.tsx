@@ -30,20 +30,20 @@ export function SkillsAndExperienceCard({ consultant, isMe, listSearch }: Skills
   const close = () => setDialog(null);
   const levelOf = (name: string) => consultant.skills.find((s) => s.name === name)?.level;
   return (
-    <Card title="Skills & experience" className="card-primary">
+    <Card
+      title="Skills & experience"
+      className="card-primary"
+      aside={
+        isMe && (
+          <Link to={guidedSkillsPath(consultant.id)} state={{ listSearch, from: 'profile' }} className="btn btn-small">
+            <span aria-hidden="true">+</span> Add skills
+          </Link>
+        )
+      }
+    >
       <div className="sub-heading-row">
         <h3 className="sub-heading">Skills</h3>
-        <span className="muted small">
-          {skills.length} skills · levels 1–4
-          {isMe && (
-            <>
-              {' · '}
-              <Link to={guidedSkillsPath(consultant.id)} state={{ listSearch, from: 'profile' }}>
-                Add skills with guidance
-              </Link>
-            </>
-          )}
-        </span>
+        <span className="muted small">{skills.length} skills · levels 1–4</span>
       </div>
       <ProfileSkillList
         skills={skills}
