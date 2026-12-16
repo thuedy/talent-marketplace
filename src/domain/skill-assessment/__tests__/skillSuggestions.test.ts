@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Consultant, Skill } from '../../talent/types';
-import { projectsWithSkill, suggestSkills } from '../skillSuggestions';
+import { projectsWithSkill, recommendSkills, suggestSkills } from '../skillSuggestions';
 
 function person(id: string, skills: string[], extra: Partial<Consultant> = {}): Consultant {
   return {
@@ -64,5 +64,32 @@ describe('suggestSkills', () => {
 describe('projectsWithSkill', () => {
   it('finds past projects tagged with the skill, ignoring case', () => {
     expect(projectsWithSkill(me, 'accessibility').map((p) => p.name)).toEqual(['Portal']);
+  });
+});
+
+describe('recommendSkills', () => {
+  it('tags each suggestion with where it comes from', () => {
+    const tags = Object.fromEntries(groups.flatMap((g) => g.skills.map((s) => [s.name, s.tag])));
+    expect(tags).toMatchObject({
+      Research: 'Project history',
+      Workshops: 'Your goals',
+      Prototyping: 'Common in Design',
+      Copywriting: 'Goes with Figma',
+    });
+  });
+
+  it('takes one from each source in turn, so the short list is varied', () => {
+    expect(recommendSkills(me, everyone, 4).map((s) => s.name)).toEqual(['Research', 'Workshops', 'Prototyping', 'Copywriting']);
+  });
+
+  it('fills up from the remaining suggestions when a source runs out', () => {
+    expect(recommendSkills(me, everyone, 6).map((s) => s.name)).toEqual([
+      'Research',
+      'Workshops',
+      'Prototyping',
+      'Copywriting',
+      'Accessibility',
+      'Service design',
+    ]);
   });
 });

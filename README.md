@@ -32,6 +32,8 @@ the site to your team. Each answer is logged in the function logs with its cost,
 3. **Guided skills (prototype):** My profile → "Add skills with guidance" (next to the skill count, or on
    Edit profile) → pick suggested skills (from your projects, growth goals, your practice, related skills)
    → answer four experience questions per skill and see the suggested level → Review → Add to profile.
+   "Recommended for you" on My profile and Edit profile adds a skill with + and says why it's suggested;
+   on Edit profile, "Reassess" next to a skill asks the same questions and suggests a new level.
 4. **Chat:** Ask (bottom right) → "Which senior designers are free in 6 weeks?" → "only in Helsinki" →
    open Maija Korhonen → "Who could replace them?"
 

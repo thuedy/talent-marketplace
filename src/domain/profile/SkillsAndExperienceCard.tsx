@@ -1,7 +1,9 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Card } from '../../shared/components/Card';
 import { formatMonthYear } from '../../shared/lib/dates';
+import { RecommendedSkills } from '../skill-assessment/RecommendedSkills';
 import { guidedSkillsPath } from '../skill-assessment/guidedSkillsPath';
+import { useRecommendedSkills } from '../skill-assessment/useRecommendedSkills';
 import { LevelMeter } from '../talent/LevelMeter';
 import { SkillTag } from '../talent/SkillTag';
 import { LEVEL_LABELS } from '../talent/skillLevels';
@@ -18,6 +20,10 @@ export function SkillsAndExperienceCard({ consultant, isMe, listSearch }: Skills
   const skills = [...consultant.skills].sort(byLevelThenName);
   const pastProjects = [...consultant.pastProjects].sort(byEndDateNewestFirst);
   const growing = new Set(consultant.goals.skillsToGrow.map((s) => s.toLowerCase()));
+  const recommendations = useRecommendedSkills(consultant);
+  const navigate = useNavigate();
+  const assessNew = (name: string) =>
+    navigate(guidedSkillsPath(consultant.id), { state: { listSearch, from: 'profile', preselect: [name] } });
   return (
     <Card title="Skills & experience" className="card-primary">
       <div className="sub-heading-row">
@@ -50,6 +56,16 @@ export function SkillsAndExperienceCard({ consultant, isMe, listSearch }: Skills
           </li>
         ))}
       </ul>
+
+      {isMe && (
+        <RecommendedSkills
+          consultantId={consultant.id}
+          recommendations={recommendations}
+          onAdd={assessNew}
+          listSearch={listSearch}
+          from="profile"
+        />
+      )}
 
       <h3 className="sub-heading">Past projects</h3>
       <ul className="past-projects">

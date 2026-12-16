@@ -64,7 +64,7 @@ export function EditProfilePage() {
         <p className="hint">Shown at the top of your profile. Leave an empty line between paragraphs.</p>
       </Card>
 
-      <SkillsEditor formId={formId} consultantId={consultant.id} listSearch={listSearch} draft={draft} actions={actions} />
+      <SkillsEditor formId={formId} consultant={consultant} listSearch={listSearch} draft={draft} actions={actions} />
       <GoalsEditor formId={formId} draft={draft} actions={actions} />
 
       <div className="form-footer">

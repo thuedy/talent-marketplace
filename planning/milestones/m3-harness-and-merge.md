@@ -20,7 +20,10 @@ Suggest skills, ask a few experience questions per skill and propose a level the
 
 - [x] Prototype: suggestions, four questions per skill, suggested level with reasons, own override
 - [x] Unit tests for the level rules and the suggestions
-- [ ] Split `GuidedSkillsPage.tsx` into step components and a state hook, per the harness web rules
+- [x] Recommended skills with a + and a reason on My profile and Edit profile
+- [x] Reassess an existing skill's level inline on Edit profile
+- [x] Split `GuidedSkillsPage.tsx` into step components
+- [ ] Move the guided page's state into a hook, per the harness web rules
 - [ ] Test with consultants and tune the questions
 
 ## TM-E8: Merge with the other groups

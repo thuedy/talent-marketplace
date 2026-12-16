@@ -5,6 +5,7 @@ import {
   draftFrom,
   withNewGrowSkill,
   withNewSkill,
+  withSkillAdded,
   withSkillLevel,
   withoutGrowSkill,
   withoutSkill,
@@ -14,6 +15,7 @@ import {
 export interface ProfileDraftActions {
   change: (patch: Partial<ProfileDraft>) => void;
   addSkill: () => void;
+  addSuggestedSkill: (name: string) => void;
   setSkillLevel: (index: number, level: SkillLevel) => void;
   removeSkill: (index: number) => void;
   addGrowSkill: () => void;
@@ -25,6 +27,7 @@ export function useProfileDraft(consultant: Consultant | undefined): readonly [P
   const actions: ProfileDraftActions = {
     change: (patch) => setDraft((d) => ({ ...d, ...patch })),
     addSkill: () => setDraft((d) => withNewSkill(d, SKILL_CATALOG)),
+    addSuggestedSkill: (name) => setDraft((d) => withSkillAdded(d, name)),
     setSkillLevel: (index, level) => setDraft((d) => withSkillLevel(d, index, level)),
     removeSkill: (index) => setDraft((d) => withoutSkill(d, index)),
     addGrowSkill: () => setDraft((d) => withNewGrowSkill(d, SKILL_CATALOG)),
