@@ -135,6 +135,7 @@ export function GuidedSkillsPage() {
           onAnswer={(key, value) =>
             setAnswers((prev) => ({ ...prev, [selected[current]]: { ...prev[selected[current]], [key]: value } }))
           }
+          onFill={(filled) => setAnswers((prev) => ({ ...prev, [selected[current]]: filled }))}
           onOverride={(level) => setOverrides((prev) => ({ ...prev, [selected[current]]: level }))}
           onClearOverride={() =>
             setOverrides((prev) => {

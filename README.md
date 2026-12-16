@@ -36,8 +36,9 @@ the site to your team. Each answer is logged in the function logs with its cost,
    four questions in a popup and adds the skill at the suggested level. On Edit profile, "Reassess"
    next to a skill opens the same popup to update its level. On My profile, hovering a skill shows
    reassess and remove icons that save straight away (remove asks to confirm).
-   With AI on: in the skill popup, "Describe it in your own words" fills in the four answers; recommendations get
-   personal reasons (marked ✦ AI); and "Add projects" under Past projects drafts projects from a description or an
+   With AI on: in the skill popup and in each step of the guided page, "Describe it in your own words" fills in the
+   four answers; recommendations get personal reasons (marked ✦ AI), on the profile and as the first card of the guided
+   page; and "Add projects" under Past projects drafts projects from a description or an
    uploaded CV (PDF, text or Markdown) for you to check before adding. You can also enter projects by hand there,
    with or without AI, and the form opens empty when the AI finds nothing.
 4. **Chat:** Ask (bottom right) → "Which senior designers are free in 6 weeks?" → "only in Helsinki" →

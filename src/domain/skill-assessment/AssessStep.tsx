@@ -5,6 +5,7 @@ import { LevelPicker } from '../talent/LevelPicker';
 import { LEVEL_DESCRIPTIONS, LEVEL_LABELS } from '../talent/skillLevels';
 import type { Consultant, SkillLevel } from '../talent/types';
 import './guidedSkills.css';
+import { DescribeSkill } from './DescribeSkill';
 import { SkillQuestions } from './SkillQuestions';
 import { assess, type Answers, type QuestionKey } from './skillAssessment';
 import { projectsWithSkill } from './skillSuggestions';
@@ -17,6 +18,7 @@ interface AssessStepProps {
   answers: Answers;
   override?: SkillLevel;
   onAnswer: (key: QuestionKey, value: number) => void;
+  onFill: (answers: Answers) => void;
   onOverride: (l: SkillLevel) => void;
   onClearOverride: () => void;
   canContinue: boolean;
@@ -33,6 +35,7 @@ export function AssessStep({
   answers,
   override,
   onAnswer,
+  onFill,
   onOverride,
   onClearOverride,
   canContinue,
@@ -63,6 +66,7 @@ export function AssessStep({
               On your profile: used on {evidence.map((p) => p.name).join(' and ')}.
             </p>
           )}
+          <DescribeSkill skill={skill} onFilled={onFill} />
           <SkillQuestions skill={skill} answers={answers} onAnswer={onAnswer} />
         </Card>
 
