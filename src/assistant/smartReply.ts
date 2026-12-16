@@ -3,9 +3,6 @@ import { TODAY, toISO } from '../lib/dates';
 import { buildRoster } from './roster';
 import type { Exchange, Reply } from './types';
 
-/** The helper that holds the key is part of the dev server, so a deployed site answers with rules only. */
-export const SMART_CHAT_AVAILABLE = import.meta.env.DEV;
-
 const MAX_REMEMBERED = 8;
 const MAX_PEOPLE = 6;
 const MAX_IDEAS = 3;

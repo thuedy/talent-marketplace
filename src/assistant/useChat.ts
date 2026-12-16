@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { matchPath, useLocation } from 'react-router-dom';
 import { useProfiles } from '../store/ProfileStore';
 import { ask, askAlternative } from './answer';
-import { SMART_CHAT_AVAILABLE, askSmart } from './smartReply';
+import { askSmart } from './smartReply';
 import type { Alternative, ChatContext, Exchange, Reply } from './types';
 
 /** Keeps the conversation going across pages. Opening a profile makes that person the one "they" refers to. */
@@ -36,8 +36,7 @@ export function useChat() {
     const justOpenedProfile = viewedPerson && askedOn !== pathname;
     const context = { ...last, personId: justOpenedProfile ? viewedPerson.id : (last.personId ?? viewedPerson?.id) };
     const ruleBased = ask(question, consultants, context);
-    if (SMART_CHAT_AVAILABLE) void askModel(question, ruleBased);
-    else add(question, ruleBased);
+    void askModel(question, ruleBased);
   };
   const choose = ({ label, criteria }: Alternative) => add(label, askAlternative(criteria, consultants));
 

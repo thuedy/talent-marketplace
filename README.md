@@ -17,6 +17,11 @@ npm test         # unit tests for the chat
 Import the repo in Vercel. It detects Vite automatically (build: `npm run build`, output: `dist`).
 The app uses hash routes (`/#/people/...`), so no rewrite rules are needed.
 
+For AI answers on the deployed site, add `OPENROUTER_API_KEY` (and optionally `OPENROUTER_MODEL`) under the project's
+Settings → Environment Variables, then redeploy. `api/chat.ts` runs as a Vercel Function and keeps the key on the
+server. Anyone who can open the site can spend the key's credit, so turn on Settings → Deployment Protection to limit
+the site to your team. Each answer is logged in the function logs with its cost, never with the question.
+
 ## Demo journeys
 
 1. **Staffing manager:** People → Practice "Design", Seniority "Senior", Free at least "50%",
@@ -30,10 +35,11 @@ The app uses hash routes (`/#/people/...`), so no rewrite rules are needed.
 
 The chat has two ways to answer:
 
-- **AI, when you run the app locally with a key.** The dev server passes the question, the recent conversation and all
-  profiles to a model on OpenRouter. The key stays in the dev server and never reaches the browser.
-- **Rules, everywhere else.** Without a key, when the AI fails, and on the deployed site, the chat matches words against
-  the profiles in the browser. It says how it read each question and which words it ignored.
+- **AI, when a key is set.** Locally the dev server, and on Vercel the `api/chat` function, passes the question, the
+  recent conversation and all profiles to a model on OpenRouter. The key stays on the server and never reaches the
+  browser.
+- **Rules, everywhere else.** Without a key, when the AI fails, and on hosts without the function, the chat matches
+  words against the profiles in the browser. It says how it read each question and which words it ignored.
 
 To turn the AI on, copy `.env.example` to `.env.local`, paste your OpenRouter key after `OPENROUTER_API_KEY=` and ask a
 question. Git ignores `.env.local`. Never give the key a name that starts with `VITE_`: Vite puts those in the public
