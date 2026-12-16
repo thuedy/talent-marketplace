@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { draftFromAi, isAlreadyListed, missingFields, toPastProject } from '../projectDrafts';
+import { blankDraft, draftFromAi, isAlreadyListed, missingFields, toPastProject } from '../projectDrafts';
 
 const ai = {
   name: ' Self-service portal ',
@@ -67,5 +67,12 @@ describe('isAlreadyListed', () => {
 
   it('treats another name as a new project', () => {
     expect(isAlreadyListed({ ...draftFromAi(ai), name: 'Move-in service' }, existing)).toBe(false);
+  });
+});
+
+describe('blankDraft', () => {
+  it('starts empty, so the person fills in name and dates', () => {
+    expect(missingFields(blankDraft(), '2026-12-16')).toEqual(['name', 'start', 'end']);
+    expect(blankDraft().skills).toEqual([]);
   });
 });

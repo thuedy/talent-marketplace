@@ -6,10 +6,11 @@ import type { ImportStatus, ProjectSource } from './useProjectImport';
 interface ProjectSourceFormProps {
   status: ImportStatus;
   onRead: (source: ProjectSource) => void;
+  onEnterManually: () => void;
   onCancel: () => void;
 }
 
-export function ProjectSourceForm({ status, onRead, onCancel }: ProjectSourceFormProps) {
+export function ProjectSourceForm({ status, onRead, onEnterManually, onCancel }: ProjectSourceFormProps) {
   const id = useId();
   const [text, setText] = useState('');
   const [file, setFile] = useState<File | undefined>();
@@ -27,7 +28,11 @@ export function ProjectSourceForm({ status, onRead, onCancel }: ProjectSourceFor
   return (
     <>
       <p className="muted small skill-check-intro">
-        Describe your projects, or upload your CV. AI drafts them for you to check before anything is added.
+        Describe your projects, or upload your CV. AI drafts them for you to check before anything is added. Or{' '}
+        <button type="button" className="link-button" onClick={onEnterManually}>
+          enter the details yourself
+        </button>
+        .
       </p>
       <label className="field-label" htmlFor={`${id}-text`}>
         <span className="ai-mark" aria-hidden="true">✦</span> Tell us about a project
@@ -62,7 +67,14 @@ export function ProjectSourceForm({ status, onRead, onCancel }: ProjectSourceFor
       <div className="skill-check-foot" aria-live="polite">
         <div>
           {fileProblem && <p className="field-error">{fileProblem}</p>}
-          {status.state === 'failed' && <p className="field-error">{status.message}</p>}
+          {status.state === 'failed' && (
+            <p className="field-error">
+              {status.message}{' '}
+              <button type="button" className="link-button" onClick={onEnterManually}>
+                Enter it yourself
+              </button>
+            </p>
+          )}
           {working && <p className="muted small">Reading{file ? ` ${file.name}` : ''}… this can take a few seconds.</p>}
         </div>
         <div className="form-actions">

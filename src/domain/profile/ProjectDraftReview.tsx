@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { TODAY, toISO } from '../../shared/lib/dates';
 import { missingFields } from './projectDrafts';
 import { ProjectDraftFields } from './ProjectDraftFields';
-import type { ImportResult, ReviewDraft } from './useProjectImport';
+import { blankReviewDraft, type ImportResult, type ReviewDraft } from './useProjectImport';
 
 interface ProjectDraftReviewProps {
   result: ImportResult;
@@ -19,8 +19,14 @@ export function ProjectDraftReview({ result, onBack, onAdd }: ProjectDraftReview
   return (
     <>
       <p className="muted small skill-check-intro">
-        <span className="ai-mark" aria-hidden="true">✦</span> AI found {drafts.length} {drafts.length === 1 ? 'project' : 'projects'}. Check
-        the details, untick any you don’t want, then add them.
+        {result.byAi ? (
+          <>
+            <span className="ai-mark" aria-hidden="true">✦</span> AI found {result.drafts.length}{' '}
+            {result.drafts.length === 1 ? 'project' : 'projects'}. Check the details, untick any you don’t want, then add them.
+          </>
+        ) : (
+          'Fill in the project details.'
+        )}
         {result.note && <> {result.note}</>}
       </p>
       <ul className="project-drafts">
@@ -33,6 +39,9 @@ export function ProjectDraftReview({ result, onBack, onAdd }: ProjectDraftReview
           />
         ))}
       </ul>
+      <button type="button" className="btn btn-ghost btn-small add-draft" onClick={() => setDrafts((all) => [...all, blankReviewDraft()])}>
+        <span aria-hidden="true">+</span> Add another project
+      </button>
       <div className="skill-check-foot" aria-live="polite">
         <p className={incomplete ? 'field-error' : 'muted small'}>
           {incomplete

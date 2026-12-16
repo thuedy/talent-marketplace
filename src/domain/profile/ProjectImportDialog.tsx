@@ -14,13 +14,13 @@ interface ProjectImportDialogProps {
 }
 
 export function ProjectImportDialog({ existing, onAdd, onClose }: ProjectImportDialogProps) {
-  const { status, result, read, startOver } = useProjectImport(existing);
+  const { status, result, read, enterManually, startOver } = useProjectImport(existing);
   return (
     <Modal title="Add past projects" onClose={onClose}>
       {result ? (
         <ProjectDraftReview result={result} onBack={startOver} onAdd={(drafts) => onAdd(drafts.map((d) => toPastProject(d, toISO(TODAY))))} />
       ) : (
-        <ProjectSourceForm status={status} onRead={(source) => void read(source)} onCancel={onClose} />
+        <ProjectSourceForm status={status} onRead={(source) => void read(source)} onEnterManually={enterManually} onCancel={onClose} />
       )}
     </Modal>
   );

@@ -84,3 +84,7 @@
     grid-template-columns: 1fr;
   }
 }
+
+.add-draft {
+  margin: 2px 0 6px;
+}

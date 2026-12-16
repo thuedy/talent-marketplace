@@ -67,3 +67,7 @@ export function isAlreadyListed(d: ProjectDraft, existing: PastProject[]): boole
   const name = d.name.trim().toLowerCase();
   return existing.some((p) => p.name.trim().toLowerCase() === name);
 }
+
+export function blankDraft(): ProjectDraft {
+  return { name: '', client: '', role: '', start: '', end: '', ongoing: false, summary: '', skills: [] };
+}

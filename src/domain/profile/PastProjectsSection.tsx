@@ -21,7 +21,7 @@ export function PastProjectsSection({ consultant, isMe }: PastProjectsSectionPro
       <div className="sub-heading-row">
         <h3 className="sub-heading">Past projects</h3>
         {isMe && (
-          <button type="button" className="btn btn-ghost btn-small" aria-haspopup="dialog" onClick={() => setImporting(true)}>
+          <button type="button" className="btn btn-small" aria-haspopup="dialog" onClick={() => setImporting(true)}>
             <span aria-hidden="true">+</span> Add projects
           </button>
         )}

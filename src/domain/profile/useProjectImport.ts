@@ -5,7 +5,7 @@ import { readAsBase64 } from '../../shared/lib/readFile';
 import { SKILL_CATALOG } from '../talent/mock';
 import type { PastProject } from '../talent/types';
 import { MAX_TEXT_CHARS, projectImportResponseSchema, type ProjectImportRequest } from './projectAiContract';
-import { draftFromAi, isAlreadyListed, type ProjectDraft } from './projectDrafts';
+import { blankDraft, draftFromAi, isAlreadyListed, type ProjectDraft } from './projectDrafts';
 import { checkSourceFile } from './projectSource';
 
 export interface ReviewDraft extends ProjectDraft {
@@ -17,7 +17,10 @@ export interface ReviewDraft extends ProjectDraft {
 export interface ImportResult {
   drafts: ReviewDraft[];
   note: string;
+  byAi: boolean;
 }
+
+export const blankReviewDraft = (): ReviewDraft => ({ ...blankDraft(), include: true, listed: false });
 
 export type ImportStatus = { state: 'idle' } | { state: 'working' } | { state: 'failed'; message: string };
 
@@ -57,12 +60,18 @@ export function useProjectImport(existing: PastProject[]) {
       const listed = isAlreadyListed(d, existing);
       return { ...d, listed, include: !listed };
     });
-    if (drafts.length === 0) {
-      return setStatus({ state: 'failed', message: response.data.note || 'No projects found. Add a bit more detail, e.g. client, role and when.' });
-    }
     setStatus({ state: 'idle' });
-    setResult({ drafts, note: response.data.note });
+    if (drafts.length === 0) {
+      return setResult({ drafts: [blankReviewDraft()], note: response.data.note || 'AI found no project in that.', byAi: false });
+    }
+    setResult({ drafts, note: response.data.note, byAi: true });
   };
 
-  return { status, result, read, startOver: () => setResult(null) };
+  const enterManually = () => {
+    pending.current?.abort();
+    setStatus({ state: 'idle' });
+    setResult({ drafts: [blankReviewDraft()], note: '', byAi: false });
+  };
+
+  return { status, result, read, enterManually, startOver: () => setResult(null) };
 }
