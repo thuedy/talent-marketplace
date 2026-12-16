@@ -26,16 +26,11 @@ export function RecommendedSkills({ consultantId, recommendations, onAdd, listSe
       <ul className="recommended-list">
         {recommendations.map((s) => (
           <li key={s.name}>
-            <button type="button" className="recommended-add" onClick={() => onAdd(s.name)} aria-label={`Add ${s.name}`}>
-              +
+            <button type="button" className="recommended-chip" onClick={() => onAdd(s.name)} aria-label={`Add ${s.name}`}>
+              <span aria-hidden="true">+</span>
+              {s.name}
             </button>
-            <span className="recommended-text">
-              <span className="recommended-name">
-                <strong>{s.name}</strong>
-                <span className="recommended-tag">{s.tag}</span>
-              </span>
-              <span className="muted small">{s.reason}</span>
-            </span>
+            <span className="recommended-reason">{s.reason}</span>
           </li>
         ))}
       </ul>

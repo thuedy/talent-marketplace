@@ -3,11 +3,7 @@
 /* Recommended skills (profile and edit profile) */
 
 .recommended {
-  margin: 18px 0 4px;
-  padding: 14px 16px 10px;
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-tint);
-  border-radius: var(--radius);
+  margin: 20px 0 14px;
 }
 
 .recommended-head {
@@ -19,7 +15,6 @@
 
 .recommended-head .sub-heading {
   margin: 0 0 8px;
-  color: var(--accent-hover);
 }
 
 .recommended-list {
@@ -27,67 +22,56 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 4px 18px;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px 16px;
 }
 
 .recommended-list li {
   display: flex;
+  flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
-  padding: 6px 0;
+  gap: 2px;
+  min-width: 0;
 }
 
-.recommended-add {
-  flex: none;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1px solid var(--accent);
+.recommended-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px 0 8px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 999px;
   background: var(--surface);
-  color: var(--accent);
-  font-size: 18px;
-  line-height: 1;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
-  transition: background-color 120ms ease, color 120ms ease, transform 120ms ease;
+  transition: border-color 120ms ease, background-color 120ms ease;
 }
 
-.recommended-add:hover {
-  background: var(--accent);
-  color: var(--surface);
+.recommended-chip > span {
+  color: var(--accent);
+  font-weight: 600;
 }
 
-.recommended-add:active {
-  transform: scale(0.94);
+.recommended-chip:hover {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 
-.recommended-add:focus-visible {
+.recommended-chip:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-.recommended-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.recommended-name {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-
-.recommended-tag {
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--accent-tint);
-  color: var(--accent-hover);
-  font-size: 11.5px;
-  font-weight: 600;
-  white-space: nowrap;
+.recommended-reason {
+  padding-left: 9px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--muted);
 }
 
 /* Inline skill check (edit profile) */

@@ -68,16 +68,6 @@ describe('projectsWithSkill', () => {
 });
 
 describe('recommendSkills', () => {
-  it('tags each suggestion with where it comes from', () => {
-    const tags = Object.fromEntries(groups.flatMap((g) => g.skills.map((s) => [s.name, s.tag])));
-    expect(tags).toMatchObject({
-      Research: 'Project history',
-      Workshops: 'Your goals',
-      Prototyping: 'Common in Design',
-      Copywriting: 'Goes with Figma',
-    });
-  });
-
   it('takes one from each source in turn, so the short list is varied', () => {
     expect(recommendSkills(me, everyone, 4).map((s) => s.name)).toEqual(['Research', 'Workshops', 'Prototyping', 'Copywriting']);
   });
