@@ -74,11 +74,10 @@
   color: var(--muted);
 }
 
-/* Inline skill check (edit profile) */
+/* Skill check popup */
 
-.skill-editor li.skill-check-row {
-  display: block;
-  padding: 4px 0 14px;
+.skill-check-intro {
+  margin: 0 0 14px;
 }
 
 .skill-row-actions {
@@ -86,19 +85,6 @@
   gap: 4px;
 }
 
-.skill-check {
-  padding: 14px 16px 12px;
-  border: 1px solid var(--accent-tint);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shadow-hover);
-}
-
-.skill-check-head {
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 12px;
-}
 
 .skill-check-foot {
   display: flex;
@@ -119,15 +105,6 @@
 .skill-check-result > span:last-child {
   display: flex;
   flex-direction: column;
-}
-
-.skill-editor li.checking {
-  background: var(--accent-soft);
-  margin: 0 -10px;
-  padding-left: 10px;
-  padding-right: 10px;
-  border-radius: var(--radius-small) var(--radius-small) 0 0;
-  border-bottom-color: transparent;
 }
 
 .guided-page {

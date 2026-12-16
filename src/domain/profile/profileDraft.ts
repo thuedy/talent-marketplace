@@ -52,9 +52,9 @@ export function withNewSkill(draft: ProfileDraft, catalog: readonly string[]): P
   };
 }
 
-export function withSkillAdded(draft: ProfileDraft, name: string): ProfileDraft {
+export function withSkillAdded(draft: ProfileDraft, name: string, level: SkillLevel = DEFAULT_NEW_SKILL_LEVEL): ProfileDraft {
   if (draft.skills.some((s) => sameName(s.name, name))) return draft;
-  return { ...draft, skills: [...draft.skills, { name, level: DEFAULT_NEW_SKILL_LEVEL }] };
+  return { ...draft, skills: [...draft.skills, { name, level }] };
 }
 
 export function withNewGrowSkill(draft: ProfileDraft, catalog: readonly string[]): ProfileDraft {

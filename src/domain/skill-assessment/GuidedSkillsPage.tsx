@@ -14,8 +14,6 @@ type Step = 'choose' | 'assess' | 'review';
 interface NavState {
   listSearch?: string;
   from?: 'edit' | 'profile';
-  /** Skills picked before arriving (e.g. a recommendation's +): start straight at their questions. */
-  preselect?: string[];
 }
 
 const STEPS: { id: Step; label: string }[] = [
@@ -31,8 +29,8 @@ export function GuidedSkillsPage() {
   const nav = (useLocation().state ?? {}) as NavState;
   const consultant = getConsultant(id);
 
-  const [step, setStep] = useState<Step>(nav.preselect?.length ? 'assess' : 'choose');
-  const [selected, setSelected] = useState<string[]>(nav.preselect ?? []);
+  const [step, setStep] = useState<Step>('choose');
+  const [selected, setSelected] = useState<string[]>([]);
   const [current, setCurrent] = useState(0);
   const [answers, setAnswers] = useState<Record<string, Answers>>({});
   const [overrides, setOverrides] = useState<Record<string, SkillLevel>>({});

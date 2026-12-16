@@ -1,10 +1,10 @@
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import { Card } from '../../shared/components/Card';
 import { onEnter } from '../../shared/lib/onEnter';
 import { SKILL_CATALOG } from '../talent/mock';
 import { LEVEL_DESCRIPTIONS, LEVEL_LABELS, SKILL_LEVELS } from '../talent/skillLevels';
 import { RecommendedSkills } from '../skill-assessment/RecommendedSkills';
-import { SkillCheck } from '../skill-assessment/SkillCheck';
+import { SkillCheckDialog } from '../skill-assessment/SkillCheckDialog';
 import { useRecommendedSkills } from '../skill-assessment/useRecommendedSkills';
 import { LevelPicker } from '../talent/LevelPicker';
 import type { Consultant } from '../talent/types';
@@ -23,11 +23,7 @@ export function SkillsEditor({ formId, consultant, listSearch, draft, actions }:
   const { skills, newSkill, newLevel, skillError } = draft;
   const recommendations = useRecommendedSkills(consultant, skills);
   const [checking, setChecking] = useState<string | null>(null);
-
-  const addRecommended = (name: string) => {
-    actions.addSuggestedSkill(name);
-    setChecking(name);
-  };
+  const checkedIndex = skills.findIndex((s) => s.name === checking);
 
   return (
     <Card title="Skills" aside={<span className="muted small">{skills.length} skills</span>}>
@@ -44,44 +40,23 @@ export function SkillsEditor({ formId, consultant, listSearch, draft, actions }:
 
       <ul className="skill-editor">
         {skills.map((s, i) => (
-          <Fragment key={s.name}>
-            <li className={checking === s.name ? 'checking' : undefined}>
-              <span className="skill-name">{s.name}</span>
+          <li key={s.name}>
+            <span className="skill-name">{s.name}</span>
               <LevelPicker label={`Level for ${s.name}`} value={s.level} onChange={(level) => actions.setSkillLevel(i, level)} />
-              <span className="skill-row-actions">
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-small"
-                  aria-expanded={checking === s.name}
-                  onClick={() => setChecking(checking === s.name ? null : s.name)}
-                >
-                  Reassess
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-small"
-                  onClick={() => actions.removeSkill(i)}
-                  aria-label={`Remove ${s.name}`}
-                >
-                  Remove
-                </button>
-              </span>
-            </li>
-            {checking === s.name && (
-              <li className="skill-check-row">
-                <SkillCheck
-                  consultant={consultant}
-                  skill={s.name}
-                  currentLevel={s.level}
-                  onApply={(level) => {
-                    actions.setSkillLevel(i, level);
-                    setChecking(null);
-                  }}
-                  onClose={() => setChecking(null)}
-                />
-              </li>
-            )}
-          </Fragment>
+            <span className="skill-row-actions">
+              <button type="button" className="btn btn-ghost btn-small" aria-haspopup="dialog" onClick={() => setChecking(s.name)}>
+                Reassess
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost btn-small"
+                onClick={() => actions.removeSkill(i)}
+                aria-label={`Remove ${s.name}`}
+              >
+                Remove
+              </button>
+            </span>
+          </li>
         ))}
         {skills.length === 0 && <li className="muted">No skills yet. Add one below.</li>}
       </ul>
@@ -89,10 +64,24 @@ export function SkillsEditor({ formId, consultant, listSearch, draft, actions }:
       <RecommendedSkills
         consultantId={consultant.id}
         recommendations={recommendations}
-        onAdd={addRecommended}
+        onAdd={setChecking}
         listSearch={listSearch}
         from="edit"
       />
+
+      {checking && (
+        <SkillCheckDialog
+          consultant={consultant}
+          skill={checking}
+          currentLevel={skills[checkedIndex]?.level}
+          onApply={(level) => {
+            if (checkedIndex >= 0) actions.setSkillLevel(checkedIndex, level);
+            else actions.addSuggestedSkill(checking, level);
+            setChecking(null);
+          }}
+          onClose={() => setChecking(null)}
+        />
+      )}
 
       <div className="add-skill">
         <label className="field-label" htmlFor={`${formId}-new-skill`}>
