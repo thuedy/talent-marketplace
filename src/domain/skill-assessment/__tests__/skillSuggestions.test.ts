@@ -55,6 +55,25 @@ describe('suggestSkills', () => {
     expect(names('related')).toEqual(['Copywriting', 'Service design']);
   });
 
+  it('leaves a skill that does not fit in a full group free for a later group', () => {
+    const projectSkills = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7'];
+    const busy = person('busy', [], {
+      goals: { skillsToGrow: ['S7'], preferredNextProject: '' },
+      pastProjects: [project('Big', projectSkills)],
+    });
+    const result = suggestSkills(busy, [busy], 6);
+    expect(result.find((g) => g.id === 'projects')?.skills.map((s) => s.name)).toEqual(projectSkills.slice(0, 6));
+    expect(result.find((g) => g.id === 'goals')?.skills.map((s) => s.name)).toEqual(['S7']);
+  });
+
+  it('leaves a common practice skill beyond the limit free for related skills', () => {
+    const common = ['C1', 'C2', 'C3'];
+    const peers = [person('p1', ['Figma', ...common]), person('p2', ['Figma', ...common])];
+    const result = suggestSkills(me, [me, ...peers], 2);
+    expect(result.find((g) => g.id === 'practice')?.skills.map((s) => s.name)).toEqual(['C1', 'C2']);
+    expect(result.find((g) => g.id === 'related')?.skills.map((s) => s.name)).toContain('C3');
+  });
+
   it('leaves out empty groups', () => {
     const loner = person('loner', [], { practice: 'Data' });
     expect(suggestSkills(loner, [loner])).toEqual([]);

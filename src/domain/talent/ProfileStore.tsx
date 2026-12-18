@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { consultants as seed } from './mock';
+import { parseStoredProfiles } from './profileStorage';
 import type { Consultant } from './types';
 import { TODAY, toISO } from '../../shared/lib/dates';
 
@@ -23,11 +24,11 @@ interface ProfileStore {
 const Ctx = createContext<ProfileStore | null>(null);
 
 function load(): Consultant[] {
-  try {
-    const raw = sessionStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw) as Consultant[];
-  } catch {
-    // ignore broken storage and fall back to mock data
+  const stored = parseStoredProfiles(sessionStorage.getItem(STORAGE_KEY));
+  if (stored.kind === 'valid') return stored.consultants;
+  if (stored.kind === 'invalid') {
+    console.warn(`Discarded saved profile edits that no longer match the profile model: ${stored.reason}`);
+    sessionStorage.removeItem(STORAGE_KEY);
   }
   return seed;
 }

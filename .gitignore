@@ -25,3 +25,6 @@ npm-debug.log*
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# Playwright MCP snapshots and console logs
+.playwright-mcp/

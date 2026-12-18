@@ -35,12 +35,18 @@ export function clampToHorizon(start: string, end: string): { from: number; to: 
 export function dailyLoad(consultantId: string): DailyLoad {
   const hit = cache.get(consultantId);
   if (hit) return hit;
+  const load = buildDailyLoad(assignmentsFor(consultantId), absencesFor(consultantId));
+  cache.set(consultantId, load);
+  return load;
+}
 
+/** Day-by-day booking and absence over the horizon, from one person's assignments and absences. */
+export function buildDailyLoad(assignments: Assignment[], absences: Absence[]): DailyLoad {
   const booked = new Array<number>(HORIZON_DAYS).fill(0);
   const tentative = new Array<number>(HORIZON_DAYS).fill(0);
   const absence = new Array<Absence | null>(HORIZON_DAYS).fill(null);
 
-  for (const asg of assignmentsFor(consultantId)) {
+  for (const asg of assignments) {
     const r = clampToHorizon(asg.start, asg.end);
     if (!r) continue;
     for (let d = r.from; d <= r.to; d++) {
@@ -48,15 +54,12 @@ export function dailyLoad(consultantId: string): DailyLoad {
       if (asg.status === 'tentative') tentative[d] += asg.allocation;
     }
   }
-  for (const ab of absencesFor(consultantId)) {
+  for (const ab of absences) {
     const r = clampToHorizon(ab.start, ab.end);
     if (!r) continue;
     for (let d = r.from; d <= r.to; d++) absence[d] = ab;
   }
-
-  const load = { booked, tentative, absence };
-  cache.set(consultantId, load);
-  return load;
+  return { booked, tentative, absence };
 }
 
 export function freeOn(load: DailyLoad, day: number): number {
@@ -124,7 +127,10 @@ function tentativeNote(load: DailyLoad, day: number): string | undefined {
 }
 
 export function availabilitySummary(consultantId: string): AvailabilitySummary {
-  const load = dailyLoad(consultantId);
+  return summarizeLoad(dailyLoad(consultantId));
+}
+
+export function summarizeLoad(load: DailyLoad): AvailabilitySummary {
   const peak = Math.max(...load.booked);
   const freeNow = freeOn(load, 0);
 
@@ -304,7 +310,10 @@ function nextText(current: StateRun, runs: StateRun[], load: DailyLoad): string 
  * "Fully booked until 14 Mar" + "60% free from 15 Mar".
  */
 export function availabilityHeadline(consultantId: string): AvailabilityHeadline {
-  const load = dailyLoad(consultantId);
+  return headlineForLoad(dailyLoad(consultantId));
+}
+
+export function headlineForLoad(load: DailyLoad): AvailabilityHeadline {
   const runs = stateRuns(load);
   const first = runs[0];
   const s = first.state;

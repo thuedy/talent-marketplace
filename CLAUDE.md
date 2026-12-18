@@ -41,9 +41,13 @@ Organised by domain, as the harness's web rules ask:
 
 ## Project rules
 
-- Domains may import from `talent`, `availability` and `shared` (and `profile` links into `skill-assessment`); `shared` imports from no domain.
+- Domains may import from `talent`, `availability` and `shared`. Two more one-way links are allowed: `profile` →
+  `skill-assessment` and `assistant` → `people` (the chat runs people search and links to its filtered list). No
+  other domain imports `assistant` or `profile`, and `shared` imports from no domain.
 - `server/` runs in Node directly, so its imports, and anything it imports from `src/`, use `.ts` extensions.
 - Never put the OpenRouter key in a `VITE_` variable: Vite ships those to the browser.
 - A new AI endpoint needs a task in `server/tasks/`, an entry in `server/aiRoutes.ts` and a matching `api/<name>.ts`
   (a test checks the last two agree). Its request and answer schemas live in the owning domain's `*Contract.ts`.
 - All dates in the mock data are relative to today; tests must not assume a fixed date.
+- Profile edits saved in `sessionStorage` are checked against `talent/consultantSchema.ts` on load. When the
+  `Consultant` model changes, update the schema and bump `STORAGE_KEY` in `talent/ProfileStore.tsx`.
