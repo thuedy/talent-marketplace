@@ -12,7 +12,7 @@ final showcase.
 - [x] Code organised by domain (`app/`, `domain/`, `shared/`), one exported component per file
 - [x] Zod validation and a `{ success, data | error }` envelope on `/api/chat`
 - [x] Unit tests for profile editing, filters, timeline runs and top skills
-- [ ] Playwright end-to-end tests for the three demo journeys
+- [ ] Playwright end-to-end tests for the four demo journeys
 
 ## TM-E7: Guided experience for adding skills
 
@@ -23,7 +23,7 @@ Suggest skills, ask a few experience questions per skill and propose a level the
 - [x] Recommended skills with a + and a reason on My profile and Edit profile
 - [x] Reassess an existing skill's level inline on Edit profile
 - [x] Split `GuidedSkillsPage.tsx` into step components
-- [ ] Move the guided page's state into a hook, per the harness web rules
+- [x] Move the guided page's state into a tested reducer (`guidedSkillsFlow.ts`), per the harness web rules
 - [ ] Test with consultants and tune the questions
 
 ## TM-E8: Merge with the other groups

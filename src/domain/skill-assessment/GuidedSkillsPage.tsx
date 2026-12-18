@@ -1,22 +1,29 @@
-import { useState } from 'react';
+import { useReducer } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { EmptyState } from '../../shared/components/EmptyState';
 import { useProfiles } from '../talent/ProfileStore';
-import type { SkillLevel } from '../talent/types';
 import './guidedSkills.css';
-import { assess, type Answers } from './skillAssessment';
+import {
+  INITIAL_GUIDED_SKILLS,
+  assessmentOf,
+  currentSkill,
+  guidedSkillsReducer,
+  isAssessed,
+  isOverridden,
+  levelOf,
+  skillsToAdd,
+  type GuidedStep,
+} from './guidedSkillsFlow';
 import { ChooseStep } from './ChooseStep';
 import { AssessStep } from './AssessStep';
 import { ReviewStep } from './ReviewStep';
-
-type Step = 'choose' | 'assess' | 'review';
 
 interface NavState {
   listSearch?: string;
   from?: 'edit' | 'profile';
 }
 
-const STEPS: { id: Step; label: string }[] = [
+const STEPS: { id: GuidedStep; label: string }[] = [
   { id: 'choose', label: 'Choose skills' },
   { id: 'assess', label: 'Your experience' },
   { id: 'review', label: 'Review' },
@@ -29,11 +36,7 @@ export function GuidedSkillsPage() {
   const nav = (useLocation().state ?? {}) as NavState;
   const consultant = getConsultant(id);
 
-  const [step, setStep] = useState<Step>('choose');
-  const [selected, setSelected] = useState<string[]>([]);
-  const [current, setCurrent] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, Answers>>({});
-  const [overrides, setOverrides] = useState<Record<string, SkillLevel>>({});
+  const [flow, dispatch] = useReducer(guidedSkillsReducer, INITIAL_GUIDED_SKILLS);
 
   if (!consultant) {
     return (
@@ -50,23 +53,11 @@ export function GuidedSkillsPage() {
   const backPath = nav.from === 'edit' ? `/people/${consultant.id}/edit` : `/people/${consultant.id}`;
   const backLabel = nav.from === 'edit' ? '← Back to edit profile' : '← Back to profile';
 
-  const finalLevel = (skill: string): SkillLevel | undefined => overrides[skill] ?? assess(answers[skill] ?? {}).level;
-  const isDone = (skill: string) => overrides[skill] !== undefined || assess(answers[skill] ?? {}).complete;
-
-  const toggle = (name: string) =>
-    setSelected((prev) => (prev.includes(name) ? prev.filter((s) => s !== name) : [...prev, name]));
-
-  const remove = (name: string) => {
-    const next = selected.filter((s) => s !== name);
-    setSelected(next);
-    if (next.length === 0) setStep('choose');
-    setCurrent((c) => Math.min(c, Math.max(next.length - 1, 0)));
-  };
+  const skill = currentSkill(flow);
+  const remove = (name: string) => dispatch({ type: 'remove', skill: name });
 
   const save = () => {
-    const added = selected
-      .map((name) => ({ name, level: finalLevel(name) }))
-      .filter((s): s is { name: string; level: SkillLevel } => s.level !== undefined);
+    const added = skillsToAdd(flow);
     updateConsultant(consultant.id, {
       about: consultant.about,
       goals: consultant.goals,
@@ -81,7 +72,7 @@ export function GuidedSkillsPage() {
     });
   };
 
-  const stepIndex = STEPS.findIndex((s) => s.id === step);
+  const stepIndex = STEPS.findIndex((s) => s.id === flow.step);
 
   return (
     <div className="page guided-page">
@@ -107,65 +98,48 @@ export function GuidedSkillsPage() {
         ))}
       </ol>
 
-      {step === 'choose' && (
+      {flow.step === 'choose' && (
         <ChooseStep
           consultant={consultant}
           everyone={consultants}
-          selected={selected}
-          onToggle={toggle}
-          onAdd={(name) => !selected.includes(name) && setSelected([...selected, name])}
-          onNext={() => {
-            setCurrent(0);
-            setStep('assess');
-          }}
+          selected={flow.selected}
+          onToggle={(name) => dispatch({ type: 'toggle', skill: name })}
+          onAdd={(name) => dispatch({ type: 'add', skill: name })}
+          onNext={() => dispatch({ type: 'startAssessing' })}
           cancelPath={backPath}
           listSearch={nav.listSearch}
         />
       )}
 
-      {step === 'assess' && selected[current] && (
+      {flow.step === 'assess' && skill && (
         <AssessStep
-          key={selected[current]}
+          key={skill}
           consultant={consultant}
-          skill={selected[current]}
-          index={current}
-          total={selected.length}
-          answers={answers[selected[current]] ?? {}}
-          override={overrides[selected[current]]}
-          onAnswer={(key, value) =>
-            setAnswers((prev) => ({ ...prev, [selected[current]]: { ...prev[selected[current]], [key]: value } }))
-          }
-          onFill={(filled) => setAnswers((prev) => ({ ...prev, [selected[current]]: filled }))}
-          onOverride={(level) => setOverrides((prev) => ({ ...prev, [selected[current]]: level }))}
-          onClearOverride={() =>
-            setOverrides((prev) => {
-              const next = { ...prev };
-              delete next[selected[current]];
-              return next;
-            })
-          }
-          canContinue={isDone(selected[current])}
-          onBack={() => (current === 0 ? setStep('choose') : setCurrent(current - 1))}
-          onSkip={() => remove(selected[current])}
-          onNext={() => (current === selected.length - 1 ? setStep('review') : setCurrent(current + 1))}
+          skill={skill}
+          index={flow.current}
+          total={flow.selected.length}
+          answers={flow.answers[skill] ?? {}}
+          override={flow.overrides[skill]}
+          onAnswer={(key, value) => dispatch({ type: 'answer', key, value })}
+          onFill={(answers) => dispatch({ type: 'fill', answers })}
+          onOverride={(level) => dispatch({ type: 'override', level })}
+          onClearOverride={() => dispatch({ type: 'clearOverride' })}
+          canContinue={isAssessed(flow, skill)}
+          onBack={() => dispatch({ type: 'back' })}
+          onSkip={() => remove(skill)}
+          onNext={() => dispatch({ type: 'next' })}
         />
       )}
 
-      {step === 'review' && (
+      {flow.step === 'review' && (
         <ReviewStep
-          skills={selected}
-          levelOf={finalLevel}
-          isOverride={(s) => overrides[s] !== undefined}
-          reasonsOf={(s) => assess(answers[s] ?? {}).reasons}
-          onEdit={(i) => {
-            setCurrent(i);
-            setStep('assess');
-          }}
+          skills={flow.selected}
+          levelOf={(s) => levelOf(flow, s)}
+          isOverride={(s) => isOverridden(flow, s)}
+          reasonsOf={(s) => assessmentOf(flow, s).reasons}
+          onEdit={(index) => dispatch({ type: 'edit', index })}
           onRemove={remove}
-          onBack={() => {
-            setCurrent(selected.length - 1);
-            setStep('assess');
-          }}
+          onBack={() => dispatch({ type: 'backFromReview' })}
           onSave={save}
         />
       )}
